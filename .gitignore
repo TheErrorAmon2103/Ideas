@@ -1,0 +1,4 @@
+data/
+__pycache__/
+*.pyc
+projects/*/results/xgb.json
