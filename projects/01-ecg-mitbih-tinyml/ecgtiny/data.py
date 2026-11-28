@@ -47,7 +47,7 @@ def bandpass(x: np.ndarray, fs: float = FS, lo: float = 0.5, hi: float = 40.0) -
     return filtfilt(b, a, x)
 
 
-def load_record(rec: int, data_dir: Path):
+def load_record(rec: int, data_dir: Path, return_pos: bool = False):
     """Return beats (n, 2, BEAT_LEN), RR features (n, 5) and AAMI labels (n,) for one record."""
     import wfdb
 
@@ -69,7 +69,7 @@ def load_record(rec: int, data_dir: Path):
     global_mean = pre_rr.mean()
 
     pre, post = int(PRE_S * FS), int(POST_S * FS)
-    beats, feats, labels = [], [], []
+    beats, feats, labels, pos = [], [], [], []
     for i, (ri, s) in enumerate(zip(r, sym)):
         if ri - pre < 0 or ri + post > len(sig):
             continue
@@ -84,13 +84,15 @@ def load_record(rec: int, data_dir: Path):
             local[i] / global_mean,
         ])
         labels.append(CLASSES.index(AAMI[s]))
+        pos.append(ri)
     beats = np.asarray(beats, np.float32)
     # Patient template: median beat of the record. Morphology is fed to the model as
     # (beat, beat - template), so it learns "how unusual is this beat *for this person*".
     # On a device this is a running median over recent beats.
     template = np.median(beats, axis=0, keepdims=True)
     beats = np.stack([beats, beats - template], axis=1)  # (n, 2, BEAT_LEN)
-    return beats, np.asarray(feats, np.float32), np.asarray(labels, np.int64)
+    out = (beats, np.asarray(feats, np.float32), np.asarray(labels, np.int64))
+    return out + (np.asarray(pos), sig) if return_pos else out
 
 
 def build_split(records, data_dir: Path):

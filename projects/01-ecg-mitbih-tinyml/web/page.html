@@ -1,0 +1,434 @@
+<title>TinyBeat ECG Classifier</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: a single reading column built like a monitor printout. ECG paper is the one bold surface; everything else stays quiet. */
+:root {
+  --bg: #f7f5f3;
+  --surface: #ffffff;
+  --ink: #1d1b1e;
+  --muted: #6b6468;
+  --line: #e4dedd;
+  --accent: #c2303d;
+  --paper: #fff8f6;
+  --grid-minor: rgba(214, 74, 82, 0.13);
+  --grid-major: rgba(214, 74, 82, 0.34);
+  --trace: #1d1b1e;
+  --c-N: #7d7880;
+  --c-S: #c27a0e;
+  --c-V: #c2303d;
+  --c-F: #7a4cc2;
+  --c-Q: #3d7a8c;
+  --ok: #2d7a4f;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161416; --surface: #1f1c1f; --ink: #efeaec; --muted: #a39ba0; --line: #342f33;
+    --accent: #f06a72; --paper: #1b1719; --grid-minor: rgba(240, 106, 114, 0.10); --grid-major: rgba(240, 106, 114, 0.26);
+    --trace: #f3eef0; --c-N: #9c969e; --c-S: #e9a23b; --c-V: #f06a72; --c-F: #b08cf0; --c-Q: #6bb6cb; --ok: #5cc28a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161416; --surface: #1f1c1f; --ink: #efeaec; --muted: #a39ba0; --line: #342f33;
+  --accent: #f06a72; --paper: #1b1719; --grid-minor: rgba(240, 106, 114, 0.10); --grid-major: rgba(240, 106, 114, 0.26);
+  --trace: #f3eef0; --c-N: #9c969e; --c-S: #e9a23b; --c-V: #f06a72; --c-F: #b08cf0; --c-Q: #6bb6cb; --ok: #5cc28a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 26px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; max-width: 66ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+section { display: flex; flex-direction: column; gap: 20px; }
+.section-head { display: flex; flex-direction: column; gap: 8px; }
+
+/* header */
+header { display: flex; flex-direction: column; gap: 18px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.fact { padding: 14px 16px 14px 0; display: flex; flex-direction: column; gap: 2px; }
+.fact + .fact { padding-left: 16px; border-left: 1px solid var(--line); }
+.fact b { font-family: var(--font-display); font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fact span { font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fact:nth-child(3) { padding-left: 0; border-left: 0; }
+  .fact:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+
+/* record picker */
+.records { display: flex; flex-wrap: wrap; gap: 8px; }
+.rec {
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 12px; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-align: left;
+}
+.rec .mono { font-size: 12px; color: var(--muted); }
+.rec[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.rec:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* strip */
+.monitor { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.monitor-bar { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.strip-scroll { overflow-x: auto; }
+.strip { position: relative; }
+.strip canvas { display: block; }
+.beat-btn {
+  position: absolute; top: 8px; transform: translateX(-50%); font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+  min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; border: 1.5px solid currentColor; background: var(--surface); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.beat-btn.miss { border-style: dashed; }
+.beat-btn[aria-pressed="true"] { background: currentColor; }
+.beat-btn[aria-pressed="true"] span { color: var(--surface); }
+.truth { position: absolute; bottom: 6px; transform: translateX(-50%); font-family: var(--font-mono); font-size: 11px; color: var(--muted); pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+/* inspector */
+.inspector { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 760px) { .inspector { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.verdict { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+svg text { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); }
+.probs { display: flex; flex-direction: column; gap: 6px; }
+.prob { display: grid; grid-template-columns: 150px minmax(0, 1fr) 52px; gap: 10px; align-items: center; font-size: 13px; }
+.prob .track { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
+.prob .fill { height: 100%; border-radius: 5px; transition: width .25s ease; }
+.prob .mono { text-align: right; }
+@media (max-width: 420px) { .prob { grid-template-columns: 96px minmax(0, 1fr) 46px; } }
+.rhythm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px; }
+.rhythm div { display: flex; flex-direction: column; }
+.rhythm b { font-family: var(--font-mono); font-weight: 500; font-size: 15px; }
+.control { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.control label { display: flex; justify-content: space-between; gap: 8px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.whatif { border-top: 1px dashed var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+.linkbtn { font: inherit; font-size: 13px; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.linkbtn[disabled] { color: var(--muted); text-decoration: none; cursor: default; }
+
+/* results */
+.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); flex-wrap: wrap; }
+.tab { font: inherit; font-size: 14px; padding: 7px 14px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.tab + .tab { border-left: 1px solid var(--line); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .results { grid-template-columns: minmax(0, 1fr); } }
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; }
+.cm td { font-family: var(--font-mono); text-align: center; border: 2px solid var(--surface); border-radius: 4px; }
+.cm th { text-align: center; }
+.summary-line { font-size: 14px; }
+
+/* ablation + chip */
+.bars { display: flex; flex-direction: column; gap: 14px; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 14px; align-items: center; font-size: 13px; }
+@media (max-width: 560px) { .bar-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+.bar-pair { display: flex; flex-direction: column; gap: 4px; }
+.hbar { display: flex; align-items: center; gap: 8px; }
+.hbar .track { flex: 1; height: 12px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.hbar .fill { height: 100%; }
+.hbar .mono { width: 44px; font-size: 12px; }
+.key { display: flex; gap: 16px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -2px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 70ch; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .prob .fill { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Project 01 · ECG &amp; Arrhythmia</span>
+    <h1>A heartbeat classifier small enough for a smartwatch chip</h1>
+    <p class="muted">A 1,965-parameter neural network trained on MIT-BIH and tested on 22 patients it never saw. Every prediction on this page is computed live in your browser with the same int8 weights as the microcontroller C code.</p>
+    <div class="facts">
+      <div class="fact"><b>2.4 KB</b><span>int8 weights</span></div>
+      <div class="fact"><b>~49k</b><span>multiply-adds per beat</span></div>
+      <div class="fact"><b>0.79</b><span>macro-F1 (N, S, V), int8</span></div>
+      <div class="fact"><b>22</b><span>unseen test patients</span></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="strip-h">
+    <div class="section-head">
+      <h2 id="strip-h">Read a patient's strip</h2>
+      <p class="muted">Pick a test patient. Each beat is labelled with the model's prediction on top and the cardiologist's annotation underneath. A dashed outline means the model got it wrong. Click a beat to inspect it, or use the arrow keys.</p>
+    </div>
+    <div class="records" id="records" role="group" aria-label="Test patient"></div>
+    <div class="monitor">
+      <div class="monitor-bar">
+        <span><b id="rec-title"></b> <span class="muted" id="rec-desc"></span></span>
+        <span class="mono muted" id="rec-stats"></span>
+      </div>
+      <div class="strip-scroll"><div class="strip" id="strip"><canvas id="strip-canvas" height="230" aria-label="12-second ECG strip, lead MLII"></canvas></div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="insp-h">
+    <div class="section-head">
+      <h2 id="insp-h">What the model sees in one beat</h2>
+      <p class="muted">The network gets two inputs: the shape of the beat compared with this patient's typical beat, and the timing of the beat compared with the recent rhythm. Change either and the prediction updates.</p>
+    </div>
+    <div class="inspector">
+      <div class="panel">
+        <div class="panel-head"><h3 id="beat-title">Beat</h3><span class="mono muted" id="beat-time"></span></div>
+        <svg id="beat-svg" viewBox="0 0 420 220" role="img" aria-label="Selected beat overlaid on the patient's typical beat"></svg>
+        <div class="key"><span><i style="background:var(--accent)"></i>This beat</span><span><i style="background:var(--muted)"></i>Patient's typical beat (median)</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><span class="muted" style="font-size:13px">Model says</span><div class="verdict" id="verdict"></div></div>
+          <div style="text-align:right"><span class="muted" style="font-size:13px">Cardiologist</span><div class="verdict" id="truth"></div></div>
+        </div>
+        <div class="probs" id="probs"></div>
+        <div class="rhythm" id="rhythm"></div>
+        <div class="whatif">
+          <div class="panel-head"><h3>What if…</h3><button class="linkbtn" id="reset" disabled>Reset</button></div>
+          <div class="control">
+            <label for="timing"><span>Beat arrives at <b class="mono" id="timing-val">100%</b> of the usual interval</span></label>
+            <input type="range" id="timing" min="50" max="150" step="1" value="100">
+          </div>
+          <div class="control">
+            <label for="noise"><span>Add sensor noise</span><b class="mono" id="noise-val">none</b></label>
+            <input type="range" id="noise" min="0" max="60" step="1" value="0">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="res-h">
+    <div class="section-head">
+      <h2 id="res-h">Results on all 22 unseen patients</h2>
+      <p class="muted">49,692 beats from patients who were never in training. Rows are the cardiologist's label; columns are the model's prediction. Shading shows what share of each row lands in each cell.</p>
+    </div>
+    <div class="tabs" role="tablist" id="model-tabs"></div>
+    <p class="summary-line" id="res-summary"></p>
+    <div class="results">
+      <div class="panel"><h3>Confusion matrix</h3><div class="table-scroll"><table class="cm" id="cm"></table></div></div>
+      <div class="panel"><h3>Per class</h3><div class="table-scroll"><table id="perclass"></table></div>
+        <p class="muted" style="font-size:13px">Sensitivity: share of real beats of this type that were caught. PPV: share of the model's calls that were right.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="abl-h">
+    <div class="section-head">
+      <h2 id="abl-h">What made the difference</h2>
+      <p class="muted">Same network, same training; only the inputs changed. Comparing each beat with the same person's typical beat tripled the detection of supraventricular beats.</p>
+    </div>
+    <div class="panel">
+      <div class="key"><span><i style="background:var(--ink)"></i>Macro-F1 (N, S, V)</span><span><i style="background:var(--c-S)"></i>S-beat sensitivity</span></div>
+      <div class="bars" id="ablation"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="chip-h">
+    <div class="section-head">
+      <h2 id="chip-h">Fitting it on a chip</h2>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>Weight storage</h3>
+        <div class="bars" id="sizes"></div>
+        <p class="muted" style="font-size:13px">Converting weights to 8-bit integers cut storage by about 3×, and macro-F1 went from 0.789 to 0.791. The generated C file needs no memory allocation and no math library, and matches PyTorch to within 0.000006.</p>
+      </div>
+      <div class="panel">
+        <h3>Known limits</h3>
+        <ul>
+          <li>S-beat detection varies between training runs (sensitivity 0.53 to 0.80 over 5 seeds).</li>
+          <li>Fusion (F) beats are almost never caught; there are only 414 in training.</li>
+          <li>Beat locations come from the expert annotations. A device needs its own beat detector.</li>
+          <li>The typical beat is the median of the whole recording. A device would use a running median.</li>
+          <li>Not yet timed on real microcontroller hardware.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="run-h">
+    <div class="section-head"><h2 id="run-h">Reproduce it</h2></div>
+    <pre>cd projects/01-ecg-mitbih-tinyml
+pip install -r requirements.txt
+python train.py             # downloads MIT-BIH, trains CNN + XGBoost
+python export_tinyml.py     # int8 weights + C code
+python tests/test_c_model.py</pre>
+  </section>
+
+  <footer>Data: MIT-BIH Arrhythmia Database (PhysioNet), lead MLII, de Chazal inter-patient split, AAMI EC57 classes. Strips are shown at 25 mm/s and 10 mm/mV on standard ECG paper proportions.</footer>
+</div>
+
+<script>/*MODEL*/</script>
+<script>
+const DATA = /*DATA*/;
+const NAMES = { N: "Normal", S: "Supraventricular", V: "Ventricular", F: "Fusion", Q: "Unclassifiable" };
+const C = DATA.classes;
+const classify = makeModel(DATA.weights);
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const col = (k) => `var(--c-${C[k]})`;
+const softmax = (l) => { const m = Math.max(...l), e = l.map((v) => Math.exp(v - m)), s = e.reduce((a, b) => a + b, 0); return e.map((v) => v / s); };
+const argmax = (a) => a.indexOf(Math.max(...a));
+const pct = (v, d = 0) => (100 * v).toFixed(d) + "%";
+
+let rec = DATA.records[3], sel = 0;
+
+// ---- record buttons + legend
+$("records").innerHTML = DATA.records.map((r, i) =>
+  `<button class="rec" data-i="${i}" aria-pressed="false"><span>Patient ${r.id}</span><span class="mono">${r.desc}</span></button>`).join("");
+$("records").addEventListener("click", (e) => { const b = e.target.closest(".rec"); if (b) pickRecord(DATA.records[+b.dataset.i]); });
+$("legend").innerHTML = C.map((c) => `<span><i style="background:var(--c-${c})"></i>${c} ${NAMES[c]}</span>`).join("");
+
+// ---- ECG strip on paper
+let PX_S = 80, SMALL = 0.04 * PX_S; // 25 mm/s: 1 small box = 40 ms; 10 mm/mV: 1 small box = 0.1 mV
+function drawStrip() {
+  const W = Math.max(960, $("strip").parentElement.clientWidth), H = 230;
+  PX_S = W / 12; SMALL = 0.04 * PX_S; $("strip").style.width = W + "px";
+  const cv = $("strip-canvas"), dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  g.fillStyle = css("--paper"); g.fillRect(0, 0, W, H);
+  for (let i = 0, x = 0; x <= W; i++, x = i * SMALL) {
+    g.strokeStyle = i % 5 ? css("--grid-minor") : css("--grid-major"); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(Math.round(x) + 0.5, 0); g.lineTo(Math.round(x) + 0.5, H); g.stroke();
+  }
+  for (let i = 0, y = 0; y <= H; i++, y = i * SMALL) {
+    g.strokeStyle = i % 5 ? css("--grid-minor") : css("--grid-major");
+    g.beginPath(); g.moveTo(0, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); g.stroke();
+  }
+  const b = rec.beats[sel];
+  if (b) { g.fillStyle = css("--grid-major"); g.globalAlpha = 0.35; g.fillRect((b.t - 0.25) * PX_S, 0, 0.65 * PX_S, H); g.globalAlpha = 1; }
+  const s = rec.strip, mid = 128, mv = 10 * SMALL; // 10 mm/mV
+  g.strokeStyle = css("--trace"); g.lineWidth = 1.4; g.lineJoin = "round"; g.beginPath();
+  s.forEach((v, i) => { const x = (i / rec.fs) * PX_S, y = mid - v * mv; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.stroke();
+  g.fillStyle = css("--muted"); g.font = `11px ${css("--font-mono")}`; g.fillText("25 mm/s · 10 mm/mV · MLII", 8, H - 26);
+}
+function predict(b, timing = 1, noise = 0) {
+  const rr = b.rr.slice(); rr[0] *= timing; rr[2] *= timing; rr[3] *= timing;
+  let x = b.x;
+  if (noise > 0) { let s = 12345 + Math.round(b.t * 1000); const rnd = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+    x = x.map((v) => { const u = Math.max(rnd(), 1e-9), w = rnd(); return v + noise * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w); }); }
+  return { x, rr, p: softmax(classify(x, rec.template, rr)) };
+}
+function drawBeatButtons() {
+  const host = $("strip");
+  host.querySelectorAll(".beat-btn,.truth").forEach((n) => n.remove());
+  rec.beats.forEach((b, i) => {
+    const k = argmax(predict(b).p), miss = k !== b.y, x = b.t * PX_S;
+    const btn = document.createElement("button");
+    btn.className = "beat-btn" + (miss ? " miss" : ""); btn.style.left = x + "px"; btn.style.color = col(k);
+    btn.setAttribute("aria-pressed", i === sel); btn.setAttribute("aria-label", `Beat at ${b.t.toFixed(2)} s: predicted ${NAMES[C[k]]}, annotated ${NAMES[C[b.y]]}`);
+    btn.innerHTML = `<span>${C[k]}</span>`; btn.onclick = () => selectBeat(i);
+    const t = document.createElement("span"); t.className = "truth"; t.style.left = x + "px"; t.textContent = C[b.y];
+    host.append(btn, t);
+  });
+}
+function pickRecord(r) {
+  rec = r; sel = Math.max(0, r.beats.findIndex((b) => b.y !== 0));
+  document.querySelectorAll(".rec").forEach((b) => b.setAttribute("aria-pressed", DATA.records[+b.dataset.i] === r));
+  $("rec-title").textContent = `Patient ${r.id}`; $("rec-desc").textContent = "· " + r.desc;
+  const right = r.beats.filter((b) => argmax(predict(b).p) === b.y).length;
+  $("rec-stats").textContent = `this strip ${right}/${r.beats.length} correct · whole recording ${pct(r.acc, 1)} of ${r.n_beats.toLocaleString()} beats`;
+  resetWhatIf(false); drawStrip(); drawBeatButtons(); renderBeat();
+}
+function selectBeat(i) { sel = i; resetWhatIf(false); drawStrip(); document.querySelectorAll(".beat-btn").forEach((b, j) => b.setAttribute("aria-pressed", j === i)); renderBeat(); }
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input")) return;
+  if (e.key === "ArrowRight" && sel < rec.beats.length - 1) { selectBeat(sel + 1); e.preventDefault(); }
+  if (e.key === "ArrowLeft" && sel > 0) { selectBeat(sel - 1); e.preventDefault(); }
+});
+
+// ---- inspector
+function renderBeat() {
+  const b = rec.beats[sel], timing = $("timing").value / 100, noise = $("noise").value / 100;
+  const { x, rr, p } = predict(b, timing, noise), k = argmax(p);
+  $("beat-title").textContent = `Beat ${sel + 1} of ${rec.beats.length}`;
+  $("beat-time").textContent = `t = ${b.t.toFixed(2)} s`;
+  $("verdict").innerHTML = `<span style="color:${col(k)}">${C[k]} · ${NAMES[C[k]]}</span>`;
+  $("truth").innerHTML = `<span style="color:${col(b.y)}">${C[b.y]} · ${NAMES[C[b.y]]}</span>`;
+  $("probs").innerHTML = p.map((v, i) => `<div class="prob"><span>${C[i]} ${NAMES[C[i]]}</span><div class="track"><div class="fill" style="width:${(100 * v).toFixed(1)}%;background:${col(i)}"></div></div><span class="mono">${pct(v, 1)}</span></div>`).join("");
+  const early = rr[0];
+  $("rhythm").innerHTML = `
+    <div><span class="muted">Timing vs last 10 beats</span><b>${pct(early)}</b><span class="muted">${early < 0.88 ? "premature" : early > 1.12 ? "late" : "on time"}</span></div>
+    <div><span class="muted">Pause after this beat</span><b>${pct(rr[1])}</b><span class="muted">${rr[1] > 1.12 ? "compensatory pause" : "normal"}</span></div>`;
+  drawBeatSvg(x);
+}
+function drawBeatSvg(x) {
+  const W = 420, H = 220, padL = 30, padR = 10, padT = 10, padB = 26, n = x.length;
+  const all = x.concat(rec.template), lo = Math.min(...all), hi = Math.max(...all);
+  const X = (i) => padL + (i / (n - 1)) * (W - padL - padR), Y = (v) => padT + (1 - (v - lo) / (hi - lo || 1)) * (H - padT - padB);
+  const path = (a) => a.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+  const rI = Math.round(0.25 * 128), ticks = [-200, 0, 200, 400];
+  $("beat-svg").innerHTML = `
+    <line x1="${X(rI)}" x2="${X(rI)}" y1="${padT}" y2="${H - padB}" stroke="var(--line)" stroke-dasharray="3 3"/>
+    <line x1="${padL}" x2="${W - padR}" y1="${H - padB}" y2="${H - padB}" stroke="var(--line)"/>
+    ${ticks.map((ms) => { const i = (ms / 1000 + 0.25) * 128 * (n - 1) / (0.65 * 128); return `<text x="${X(i)}" y="${H - 8}" text-anchor="middle">${ms} ms</text>`; }).join("")}
+    <text x="${X(rI) + 4}" y="${padT + 10}">R-peak</text>
+    <path d="${path(rec.template)}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <path d="${path(x)}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+}
+function resetWhatIf(render = true) {
+  $("timing").value = 100; $("noise").value = 0; updateLabels(); if (render) renderBeat();
+}
+function updateLabels() {
+  const t = +$("timing").value, n = +$("noise").value;
+  $("timing-val").textContent = t + "%"; $("noise-val").textContent = n ? (n / 100).toFixed(2) + " SD" : "none";
+  $("reset").disabled = t === 100 && n === 0;
+}
+["timing", "noise"].forEach((id) => $(id).addEventListener("input", () => { updateLabels(); renderBeat(); }));
+$("reset").onclick = () => resetWhatIf();
+
+// ---- results
+const MODELS = [["cnn_int8", "Tiny CNN · int8"], ["cnn", "Tiny CNN · float32"], ["xgb", "XGBoost"]];
+$("model-tabs").innerHTML = MODELS.map(([k, n], i) => `<button class="tab" role="tab" data-k="${k}" aria-selected="${i === 0}">${n}</button>`).join("");
+$("model-tabs").addEventListener("click", (e) => { const t = e.target.closest(".tab"); if (!t) return;
+  document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b === t)); renderResults(t.dataset.k); });
+function renderResults(k) {
+  const m = DATA.metrics[k], cm = m.confusion_matrix;
+  $("res-summary").innerHTML = `Accuracy <b class="mono">${pct(m.accuracy, 1)}</b> · macro-F1 (N, S, V) <b class="mono">${m.macro_f1_NSV.toFixed(3)}</b>`;
+  $("cm").innerHTML = `<tr><th></th>${C.map((c) => `<th>${c}</th>`).join("")}</tr>` + cm.map((row, i) => {
+    const tot = row.reduce((a, b) => a + b, 0) || 1;
+    return `<tr><th style="color:${col(i)}">${C[i]}</th>${row.map((v, j) => {
+      const share = v / tot, c = i === j ? "var(--ok)" : "var(--accent)";
+      return `<td title="${pct(share, 1)} of ${C[i]} beats" style="background:color-mix(in srgb, ${c} ${Math.round(share * 85)}%, transparent);${share > 0.55 ? "color:var(--surface)" : ""}">${v.toLocaleString()}</td>`; }).join("")}</tr>`;
+  }).join("");
+  $("perclass").innerHTML = `<tr><th>Class</th><th>Beats</th><th>Sensitivity</th><th>PPV</th><th>F1</th></tr>` +
+    C.map((c) => { const p = m.per_class[c]; return `<tr><td><span style="color:var(--c-${c})">●</span> ${c} ${NAMES[c]}</td><td>${p.support.toLocaleString()}</td><td>${p.sensitivity.toFixed(2)}</td><td>${p.ppv.toFixed(2)}</td><td>${p.f1.toFixed(2)}</td></tr>`; }).join("");
+}
+
+// ---- ablation + sizes
+const ABL = [["Beat + 4 RR features", 0.672, 0.22], ["+ 3 more relative RR features", 0.660, 0.22], ["Patient-template channel + relative RR only", 0.789, 0.69]];
+$("ablation").innerHTML = ABL.map(([n, f1, s], i) => `<div class="bar-row"><span${i === 2 ? ' style="font-weight:600"' : ""}>${n}</span><div class="bar-pair">
+  <div class="hbar"><div class="track"><div class="fill" style="width:${f1 * 100}%;background:var(--ink)"></div></div><span class="mono">${f1.toFixed(2)}</span></div>
+  <div class="hbar"><div class="track"><div class="fill" style="width:${s * 100}%;background:var(--c-S)"></div></div><span class="mono">${s.toFixed(2)}</span></div></div></div>`).join("");
+const SZ = [["float32 weights", 7860], ["int8 weights + scales", DATA.metrics.cnn_int8.flash_bytes_weights]];
+$("sizes").innerHTML = SZ.map(([n, b]) => `<div class="bar-row" style="grid-template-columns:minmax(0,150px) minmax(0,1fr)"><span>${n}</span>
+  <div class="hbar"><div class="track"><div class="fill" style="width:${(b / 7860) * 100}%;background:var(--accent)"></div></div><span class="mono" style="width:56px">${(b / 1024).toFixed(1)} KB</span></div></div>`).join("");
+
+pickRecord(rec); renderResults("cnn_int8");
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { drawStrip(); drawBeatButtons(); }, 120); });
+const mq = matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener?.("change", drawStrip);
+new MutationObserver(drawStrip).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>
