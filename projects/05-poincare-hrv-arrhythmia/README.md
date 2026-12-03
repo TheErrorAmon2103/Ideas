@@ -26,6 +26,7 @@ prepare_data.py              CLI: download -> clean -> R-peaks -> RR -> Poincar�
 train_model.py               CLI: train one model kind
 run_pipeline.py              CLI: both of the above in one go
 compare_models.py            CLI: train resnet1d, poincare and fusion on the same split and tabulate them
+summarize_runs.py            CLI: mean ± SD over several comparison runs (seeds)
 predict.py                   CLI: classify every beat of a record, write a CSV, time inference
 results/                     small committed results from the run reported below
 ```
@@ -65,10 +66,20 @@ python prepare_data.py --records 101 106 108 109 112 114 115 116 118 119 122 124
 python compare_models.py --split record --min-class-count 50 --epochs 15 --patience 5 --test-records 100 103 105 111 113 117 121 123 200 202 210 212 213 214 219 221 222 228 231 232 233 234
 ```
 
+Repeat with other seeds and summarise (the table below uses seeds 42, 1 and 2):
+
+```bash
+for s in 1 2; do python compare_models.py --split record --min-class-count 50 --epochs 15 --patience 5 --seed $s --comparison-out outputs/comparison_seed$s --test-records 100 103 105 111 113 117 121 123 200 202 210 212 213 214 219 221 222 228 231 232 233 234; done
+```
+
+```bash
+python summarize_runs.py outputs/comparison outputs/comparison_seed1 outputs/comparison_seed2
+```
+
 Classify every beat of a record with a trained model:
 
 ```bash
-python predict.py --record 233 --model-path models/fusion.pt
+python predict.py --record 233 --model-path outputs/comparison/fusion.pt
 ```
 
 ### Main options
@@ -88,7 +99,60 @@ python predict.py --record 233 --model-path models/fusion.pt
 
 ## Results
 
-RESULTS_PLACEHOLDER
+Trained on DS1 (22 patients), tested on DS2 (22 *different* patients), 3 seeds per model
+(42, 1, 2). Macro-F1 is over the four classes present in DS2 (N, S, V, F); Q has 11 beats in
+total and is dropped. Validation records are whole DS1 patients (101 114 115 207 223 for seeds 42
+and 1; 108 118 205 215 for seed 2). R-peaks come from our own detector, not the annotations.
+
+| Model | Params | Accuracy | Macro-F1 (mean ± SD) | Per seed | N F1 | S Se / +P / F1 | V Se / +P / F1 | F F1 |
+|---|---|---|---|---|---|---|---|---|
+| 1D ResNet | 553k | 0.890 ± 0.038 | 0.476 ± 0.033 | 0.461 / 0.514 / 0.452 | 0.94 | 0.12 / 0.15 / 0.12 | 0.89 / 0.77 / 0.82 | 0.02 |
+| Poincaré CNN only | 28k | 0.896 ± 0.008 | 0.419 ± 0.021 | 0.426 / 0.435 / 0.395 | 0.95 | 0.04 / 0.19 / 0.07 | 0.86 / 0.53 / 0.65 | 0.00 |
+| **Fusion** | 580k | 0.896 ± 0.030 | **0.489 ± 0.032** | 0.498 / 0.516 / 0.454 | 0.94 | 0.11 / 0.19 / 0.14 | 0.90 / 0.82 / 0.85 | 0.02 |
+
+![Per-class F1](results/per_class_f1.png)
+
+What this shows:
+
+- **Fusion is at least as good as the waveform-only ResNet on every seed**, but the margin is
+  small: +0.037, +0.002 and +0.002 macro-F1. Seed-to-seed spread (SD ≈ 0.03) is as large as the gap,
+  so three seeds do not establish a reliable improvement. The clearest gain is V positive
+  predictivity (0.82 vs 0.77). The Poincaré context mostly helps reject beats that only *look*
+  ventricular.
+- **The Poincaré image alone is not enough.** With 28k parameters it matches N, finds 86% of
+  V beats at low precision, and misses almost all S beats.
+- **S and F remain unsolved.** Supraventricular beats look like normal beats and only differ in
+  timing relative to *that patient's* rhythm. Fusion beats are rare in DS1 (most come from one
+  record, 208). This is the known hard part of the inter-patient split.
+- **Single runs mislead.** An earlier single run of the same code gave the ResNet 0.520. That is
+  why the table reports three seeds.
+- **Comparison with project 01:** [TinyECGNet](../01-ecg-mitbih-tinyml) reaches macro-F1 0.81
+  over N, S and V (S sensitivity 0.66) with 2k parameters. Over the same three classes, fusion here
+  gets (0.94 + 0.14 + 0.85) / 3 ≈ 0.64. Two differences explain most of the gap. Project 01 subtracts
+  the patient's median beat and uses rhythm-relative RR ratios, both of which target S directly.
+  Project 01 also uses the annotated R-peak positions, while this pipeline detects its own. The
+  obvious next step is to feed this fusion model project 01's template-difference channel and
+  rhythm-relative RR features, and see whether the Poincaré branch still adds anything.
+
+Other numbers from the same run:
+
+| | |
+|---|---|
+| R-peak detection, 44 records | Se 0.9941, +P 0.9941 (100,137 TP, 594 FP, 596 FN; 150 ms tolerance) |
+| Beats in the dataset | 100,241 (N 90,066 · S 2,757 · V 6,616 · F 791 · Q 11) |
+| Inference (fusion, 4-core CPU) | 2.2 ms per beat one at a time, 0.43 ms per beat batched |
+| `predict.py` on record 233 (seed 42 fusion) | 95.2% agreement with the reference labels |
+
+Committed in [`results/`](results): `summary.md/json` (the table), `per_class_f1.png`,
+`runs/seed*_<model>.json` (full metrics, confusion matrices and training curves per run),
+`fusion_seed42_confusion_matrix.png`, `beat_poincare_examples.png` (what the models see),
+`dataset_summary.json`, and record 208's cleaning and Poincaré plots.
+
+![Record 208 Poincaré plot](results/record_208/poincare.png)
+
+Record 208 shows the limitation this project targets. In one whole-record Poincaré diagram,
+normal, ventricular and fusion beats overlap. The per-beat local image keeps only the last 32
+intervals and marks where the current beat sits, which separates V beats well but still not S.
 
 ## Outputs
 
@@ -100,10 +164,12 @@ outputs/records/<rec>/rr_intervals.csv        every RR interval with its label a
 outputs/records/<rec>/summary.json            detector Se/+P, HRV metrics (whole record and per window), beat counts
 outputs/beats_dataset.npz                     beats, templates, RR features, RR contexts, labels, record ids
 outputs/beat_poincare_examples.png            what the models see for a few beats of each class
-outputs/training/<model>/                     training curves, confusion matrix, metrics.json, classification report
-outputs/comparison/                           comparison.md / .json and per-class F1 chart
+outputs/training/<model>/                     train_model.py: training curves, confusion matrix, metrics.json, report
+models/<model>.pt                             train_model.py: best checkpoint (by validation macro-F1) with its config
+outputs/comparison/                           compare_models.py: comparison.md / .json, per-class F1 chart,
+                                              and per model <model>/ (as above) and <model>.pt
+outputs/summary/                              summarize_runs.py: mean ± SD table and chart over runs
 outputs/predictions/<rec>.csv                 per-beat prediction, confidence and class probabilities
-models/<model>.pt                             best checkpoint (by validation macro-F1) with its config
 ```
 
 ## How it works

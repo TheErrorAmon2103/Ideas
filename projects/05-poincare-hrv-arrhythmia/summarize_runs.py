@@ -8,6 +8,10 @@ import argparse
 import json
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 
 from ecgpipe.model import MODEL_KINDS
@@ -49,7 +53,41 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "summary.md").write_text(f"Runs: {', '.join(str(r) for r in args.runs)}\n\n{table}\n")
     (args.out / "summary.json").write_text(json.dumps(summary, indent=2))
+    plot_summary(summary, classes, args.out / "per_class_f1.png")
     print(table)
+
+
+COLORS = {"resnet1d": "#2a78d6", "poincare": "#eb6834", "fusion": "#1baf7a"}
+
+
+def plot_summary(summary, classes, out_path):
+    """Per-class test F1, mean and SD over runs, plus each run as a dot."""
+    kinds = list(summary)
+    width = 0.8 / len(kinds)
+    fig, ax = plt.subplots(figsize=(1.7 * len(classes) + 3, 4))
+    for k, kind in enumerate(kinds):
+        xs = np.arange(len(classes)) + (k - (len(kinds) - 1) / 2) * width
+        mean = [summary[kind][f"{c}_f1"][0] for c in classes]
+        sd = [summary[kind][f"{c}_f1"][1] for c in classes]
+        ax.bar(xs, mean, width * 0.9, yerr=sd, capsize=3, color=COLORS.get(kind, "#52514e"),
+               error_kw={"ecolor": "#52514e", "lw": 1},
+               label=f"{kind} (macro-F1 {summary[kind]['macro_f1'][0]:.3f} ± {summary[kind]['macro_f1'][1]:.3f})")
+        for x, c in zip(xs, classes):
+            runs = summary[kind][f"{c}_f1"][2]
+            ax.scatter([x] * len(runs), runs, s=9, color="#0b0b0b", zorder=3)
+    ax.set_xticks(range(len(classes)), classes)
+    ax.set_ylim(0, 1.05)
+    ax.set_ylabel("Test F1 (unseen patients)", color="#52514e")
+    ax.set_title(f"Per-class F1, mean ± SD over {summary[kinds[0]]['n_runs']} seeds (dots = runs)",
+                 loc="left", color="#0b0b0b")
+    ax.grid(axis="y", color="#e4e3df")
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.legend(frameon=False, fontsize=8, loc="upper right")
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
 
 
 if __name__ == "__main__":
