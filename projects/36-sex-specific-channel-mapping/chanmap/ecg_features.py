@@ -29,34 +29,36 @@ def tissue_markers(t, v, x, act_thresh=-40.0, rep_frac=0.9):
             "tdr_ms": float(np.nanmax(rep) - np.nanmin(rep))}
 
 
-def ecg_markers(t, ecg, qrs_end_ms):
-    """QT, T-peak, T-peak-to-T-end and T amplitude from a pseudo-ECG.
+def ecg_markers(t, ecg, rep_times):
+    """T-wave measures from a pseudo-ECG, using the tissue's repolarisation
+    times to place the T-wave window (so ST-segment slopes are not mistaken
+    for the T wave).
 
-    T peak: largest deflection after the QRS. T end: tangent method - the line
-    through the steepest point of the T-wave's terminal limb, intersected with the
-    end-of-beat baseline. QT is measured from the stimulus (t = 0, Q onset).
+    Baseline: median of the last 50 ms. T window: from 60 ms before the
+    earliest to 40 ms after the latest cell repolarisation. T peak: largest
+    deflection in that window (signed). T end: tangent method on the
+    terminal limb, intersected with the baseline. QT is from the stimulus.
+    Also returns the T-wave area (signed integral over the window), which is
+    robust when the T wave is small or biphasic.
     """
     base = float(np.median(ecg[t > t.max() - 50]))
     y = ecg - base
-    win = t > qrs_end_ms + 30
+    lo, hi = np.nanmin(rep_times) - 60.0, min(np.nanmax(rep_times) + 40.0, t.max())
+    win = (t >= lo) & (t <= hi)
     tw, yw = t[win], y[win]
     k = int(np.argmax(np.abs(yw)))
-    sign = np.sign(yw[k])
+    sign = np.sign(yw[k]) or 1.0
     t_peak, amp = float(tw[k]), float(yw[k])
     slope = np.gradient(yw, tw)
-    term = slice(k, len(tw))
-    j = k + int(np.argmax(-sign * slope[term]))     # steepest return towards baseline
-    if slope[j] == 0:
-        return {"t_peak_ms": t_peak, "t_amp": amp, "t_end_ms": np.nan, "qt_ms": np.nan, "tpe_ms": np.nan}
-    t_end = float(tw[j] - yw[j] / slope[j])
-    return {"t_peak_ms": t_peak, "t_amp": amp, "t_end_ms": t_end, "qt_ms": t_end,
-            "tpe_ms": t_end - t_peak, "qrs_amp": float(np.max(np.abs(y[t <= qrs_end_ms + 5])))}
+    j = k + int(np.argmax(-sign * slope[k:]))
+    t_end = float(tw[j] - yw[j] / slope[j]) if slope[j] != 0 else float("nan")
+    return {"t_peak_ms": t_peak, "t_amp": amp, "t_end_ms": t_end, "qt_ms": t_end, "tpe_ms": t_end - t_peak,
+            "t_area": float(np.trapezoid(yw, tw)), "qt_tissue_ms": float(np.nanmax(rep_times))}
 
 
 def all_markers(result):
     tm = tissue_markers(result["t"], result["v"], result["x"])
-    qrs_end = np.nanmax(tm["activation_ms"])
-    em = ecg_markers(result["t"], result["ecg"], qrs_end)
+    em = ecg_markers(result["t"], result["ecg"], tm["repolarisation_ms"])
     out = {k: v for k, v in tm.items() if not isinstance(v, np.ndarray)}
     for layer in ("endo", "mid", "epi"):
         out[f"apd90_{layer}_ms"] = float(np.nanmean(tm["apd90_ms"][result["layers"] == layer]))
