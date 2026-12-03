@@ -55,7 +55,7 @@ def pseudo_ecg(v, x_cm, diffusivity, electrode_cm):
 
 def simulate_strand(model, sex, overrides=None, layer_overrides=None, cl=1000.0, prepace_beats=300,
                     tissue_beats=2, dt=0.001, log_interval=1.0, diffusivity=None, length_cm=None,
-                    stim_cells=5, stim_duration=1.0, threads=None):
+                    stim_cells=5, stim_duration=1.0, threads=None, dx=DX_CM, record_ms=None):
     """Pre-pace one cell per layer, load those states into the strand, run
     ``tissue_beats`` beats and return the last one.
 
@@ -68,14 +68,18 @@ def simulate_strand(model, sex, overrides=None, layer_overrides=None, cl=1000.0,
     cells never repolarise (also with Rush-Larsen, and also in
     myokit.Simulation1d). At dt = 0.001 ms a propagated mid cell reproduces the
     single-cell (CVODES) APD90 exactly, so that is the default.
+
+    ``dx`` (cm) sets the cell spacing (0.01 cm reference; 0.02 cm halves the
+    cost) and ``record_ms`` how much of the last beat is simulated and logged
+    (default: the full cycle).
     """
     if threads is not None:
         os.environ["POCL_MAX_PTHREAD_COUNT"] = str(threads)
     diffusivity = DIFFUSIVITY[sex] if diffusivity is None else diffusivity
     length_cm = MALE_LENGTH_CM * SIZE_SCALE[sex] if length_cm is None else length_cm
-    n = int(round(length_cm / DX_CM))
+    n = int(round(length_cm / dx))
     layers = layer_map(n)
-    x = np.arange(n) * DX_CM
+    x = np.arange(n) * dx
     base = base_values(model)
     factors = strand_factors(sex, overrides, layer_overrides)
 
@@ -87,7 +91,7 @@ def simulate_strand(model, sex, overrides=None, layer_overrides=None, cl=1000.0,
     sim = myokit.SimulationOpenCL(model, protocol(cl, stim_duration, stim_offset), ncells=n,
                                   precision=myokit.DOUBLE_PRECISION, rl=False)
     sim.set_step_size(dt)
-    sim.set_conductance(diffusivity / DX_CM ** 2)
+    sim.set_conductance(diffusivity / dx ** 2)
     sim.set_paced_cells(stim_cells)
     for k, q in TARGETS.items():
         vals = np.array([base[k] * factors[layer].get(k, 1.0) for layer in layers])
@@ -101,7 +105,7 @@ def simulate_strand(model, sex, overrides=None, layer_overrides=None, cl=1000.0,
     if tissue_beats > 1:
         sim.run((tissue_beats - 1) * cl, log=myokit.LOG_NONE, progress=None)
     tq, vq, _ = qnames(model)
-    log = sim.run(cl, log=[tq, vq], log_interval=log_interval, progress=None, report_nan=False)
+    log = sim.run(record_ms or cl, log=[tq, vq], log_interval=log_interval, progress=None, report_nan=False)
     t = np.asarray(log[tq])
     t = t - t[0] - stim_offset
     v = np.stack([np.asarray(log[f"{i}.{vq}"]) for i in range(n)], axis=1)
