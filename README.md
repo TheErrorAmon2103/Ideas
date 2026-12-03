@@ -13,7 +13,7 @@ Status legend: ✅ implemented · 🚧 in progress · ⬜ not started
 | 02 | Deep learning for single-lead vs 12-lead ECG diagnosis | 1-lead misses right-ventricular / ischemic changes | Beginner-Med | ⬜ |
 | 03 | Baseline wander & noise reduction in portable ECG | Filtering can flatten P-waves / alter ST | Beginner | ⬜ |
 | 04 | Early detection of hyperkalemia from T-wave morphology | Needs precise amplitude baseline | Intermediate | ⬜ |
-| 05 | Poincaré plot analysis for HRV | Struggles with complex multi-arrhythmia | Beginner | ⬜ |
+| 05 | Poincaré plot analysis for HRV, fused with a 1D ResNet for beat classification | Struggles with complex multi-arrhythmia | Beginner | ✅ [`projects/05-poincare-hrv-arrhythmia`](projects/05-poincare-hrv-arrhythmia) |
 | 06 | AI detection of silent myocardial infarction from long-term ECG | High false alarms from daily activity | Intermediate | ⬜ |
 | 07 | QT interval prolongation monitoring via wearables | Diurnal HR variation alters QT | Beginner-Med | ⬜ |
 
@@ -60,3 +60,8 @@ Status legend: ✅ implemented · 🚧 in progress · ⬜ not started
 | 33 | Sleep apnea screening with single-lead ECG | Can't separate central vs obstructive apnea | Beginner | ⬜ |
 | 34 | Anemia screening from conjunctiva / nail-bed photos | Phone camera white balance & flash vary | Beginner | ⬜ |
 | 35 | Stroke severity scoring (NIHSS) via computer vision | Needs good lighting & patient cooperation | Intermediate | ⬜ |
+
+## Sex Differences & Channelopathies
+| # | Project | Gap it targets | Level | Status |
+|---|---------|----------------|-------|--------|
+| 36 | Sex-specific in-silico mapping of ion-channel conductances from simulated ECGs (identifiability audit) | Channelopathy ECG-AI ignores sex; nobody has checked which channels are recoverable from an ECG in women vs men | Advanced | 🚧 [`projects/36-sex-specific-channel-mapping`](projects/36-sex-specific-channel-mapping) |
