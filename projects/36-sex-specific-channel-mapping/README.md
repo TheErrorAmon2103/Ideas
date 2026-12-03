@@ -20,7 +20,7 @@ I_Kr block).
 | Sex × layer forward model (single cell) | ✅ O'Hara-Rudy 2011 + Peirlinck 2021 sex × (endo/mid/epi) scaling |
 | Transmural strand + pseudo-ECG | ✅ runs; numerical pitfall found and fixed (below) |
 | Cell-level identifiability (upper bound) | ✅ first results below |
-| Strand pseudo-ECG, sex × LQT1/2/3 | 🚧 running |
+| Strand pseudo-ECG, sex × LQT1/2/3 | ✅ single beat each; LQT2 also over 4 beats (finding 5) |
 | ECG-level identifiability | ⬜ needs a forward model with apex-base geometry (see findings) |
 | Population sampling + inverse network | ⬜ |
 | Validation on ECGRDVQ (dofetilide vs placebo) | ⬜ |
@@ -40,6 +40,7 @@ run_single_cell.py          APs for every sex x layer (optionally with a channel
 run_cell_identifiability.py identifiability from the APs of all three layers (upper bound)
 run_strand.py               strand pseudo-ECGs for men and women x control / LQT1 / LQT2 / LQT3
 run_identifiability.py      the same analysis on the strand's ST-T waveform (not yet trustworthy, see below)
+run_multibeat.py            several consecutive tissue beats, to test whether single-cell beat-to-beat failures survive coupling
 results/                    small committed outputs
 ```
 
@@ -138,14 +139,31 @@ while men's more prominent epicardial notch makes I_to easier. Caveats: this is 
 analysis at one point per sex, for one model and one table, and real recordings are not
 noise-free three-layer APs.
 
+**5. Tissue coupling suppresses the female LQT2 mid-wall failure.** An isolated female mid cell with
+I_Kr halved fails to repolarise on every other beat (2:1, CVODES). In the coupled strand, it does not:
+after the first beat, every cell in both sexes repolarises on every beat (4 beats at 1 Hz, dt 0.001 ms).
+
+| Time above −60 mV (ms), beats 2–4 | Endo | Mid | Epi |
+|---|---|---|---|
+| Male LQT2 | 363 | 359 | 334 |
+| Female LQT2 | 435–440 | 445–456 | 408–414 |
+
+The first female beat is a transient. Its mid cells start from the isolated-cell state, part-way through a
+failed beat, at −25 mV. This also explains the anomalous 558 ms female LQT2 QT in the single-beat
+runs, which recorded only that first beat. Single-beat tissue results should therefore discard the first
+beat whenever an isolated cell is not periodic at 1:1. Coupling to the better-repolarising endo and epi
+layers is the likely rescue. A 1D strand is a strong coupling case, so this does not rule out
+mid-wall failure in a thicker or less coupled 3D wall.
+
+![LQT2 over four tissue beats](results/multibeat/multibeat_LQT2.png)
+
 ## Next steps
 
-1. Finish the strand sex × LQT1/2/3 pseudo-ECGs (running).
-2. Add apex-base heterogeneity and a cheap ECG forward model, then repeat the identifiability
+1. Add apex-base heterogeneity and a cheap ECG forward model, then repeat the identifiability
    analysis on 12-lead-like signals and compare with the cell-level bound per sex.
-3. Sample populations of conductances per sex and train male-only, female-only and pooled
+2. Sample populations of conductances per sex and train male-only, female-only and pooled
    inverse networks, testing cross-sex transfer.
-4. Apply them to ECGRDVQ: the pre-registered prediction is that inferred G_Kr falls with dofetilide
+3. Apply them to ECGRDVQ: the pre-registered prediction is that inferred G_Kr falls with dofetilide
    concentration while other conductances stay flat, with placebo as the negative control.
 
 ## References
