@@ -1,0 +1,30 @@
+[
+  {
+    "beat": 0,
+    "all_repolarised": true,
+    "above_-60_ms_endo": 442.31481481481484,
+    "above_-60_ms_mid": 467.2,
+    "above_-60_ms_epi": 398.6111111111111
+  },
+  {
+    "beat": 1,
+    "all_repolarised": true,
+    "above_-60_ms_endo": 435.22222222222223,
+    "above_-60_ms_mid": 444.55,
+    "above_-60_ms_epi": 408.31481481481484
+  },
+  {
+    "beat": 2,
+    "all_repolarised": true,
+    "above_-60_ms_endo": 438.8333333333333,
+    "above_-60_ms_mid": 452.325,
+    "above_-60_ms_epi": 412.8703703703704
+  },
+  {
+    "beat": 3,
+    "all_repolarised": true,
+    "above_-60_ms_endo": 440.0,
+    "above_-60_ms_mid": 455.525,
+    "above_-60_ms_epi": 414.44444444444446
+  }
+]
