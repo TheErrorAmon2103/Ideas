@@ -10,7 +10,7 @@ S^T S / sigma^2. Its singular values tell how many parameter combinations the
 ECG pins down; near-zero singular values are combinations the ECG cannot see.
 Per-parameter summaries:
   - sensitivity norm ||S[:, j]||          how much the ECG moves at all,
-  - collinearity index of Brun et al. 2001 (Water Res 35:1015) for subsets,
+  - collinearity index of Brun et al. 2001 (Water Resour Res 37:1015) for subsets,
     gamma = 1 / sqrt(min eig(S_n^T S_n)) with unit-norm columns S_n; gamma > ~10-15
     means the subset is practically non-identifiable (compensating parameters),
   - Cramer-Rao lower bound on the SD of log(theta_j) for a given noise level.

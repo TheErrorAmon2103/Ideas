@@ -24,7 +24,8 @@ if __name__ == "__main__":
     p.add_argument("--diseases", nargs="+", choices=sorted(CHANNELOPATHIES), default=["control", "LQT1", "LQT2", "LQT3"])
     p.add_argument("--sexes", nargs="+", choices=SEXES, default=list(SEXES))
     p.add_argument("--prepace", type=int, default=300)
-    p.add_argument("--tissue-beats", type=int, default=2)
+    p.add_argument("--tissue-beats", type=int, default=1)
+    p.add_argument("--record-ms", type=float, default=700.0)
     p.add_argument("--dt", type=float, default=0.001)
     p.add_argument("--threads", type=int, default=None)
     args = p.parse_args()
@@ -38,7 +39,8 @@ if __name__ == "__main__":
         for sex in args.sexes:
             t0 = time.time()
             r = simulate_strand(model, sex, overrides=CHANNELOPATHIES[disease], prepace_beats=args.prepace,
-                                tissue_beats=args.tissue_beats, dt=args.dt, threads=args.threads)
+                                tissue_beats=args.tissue_beats, dt=args.dt, threads=args.threads,
+                                record_ms=args.record_ms)
             if not np.isfinite(r["v"]).all():
                 print(f"{sex} {disease}: non-finite values, skipped")
                 continue
@@ -47,7 +49,8 @@ if __name__ == "__main__":
             np.savez_compressed(out / f"{sex}_{disease}.npz", t=r["t"], x=r["x"], v=r["v"].astype(np.float32),
                                 ecg=r["ecg"], layers=r["layers"])
             markers_path.write_text(json.dumps(markers, indent=2))
-            print(f"{sex:6s} {disease:7s} QT {m['qt_ms']:.0f} ms  Tpeak {m['t_peak_ms']:.0f}  Tpe {m['tpe_ms']:.0f}  "
+            print(f"{sex:6s} {disease:7s} QT(tissue) {m['qt_tissue_ms']:.0f} ms  QT(ECG) {m['qt_ms']:.0f}  "
+                  f"Tpeak {m['t_peak_ms']:.0f}  T area {m['t_area']:.4f}  "
                   f"Tamp {m['t_amp']:.4f}  TDR {m['tdr_ms']:.0f}  CV {m['cv_cm_per_s']:.1f} cm/s  "
                   f"APD90 endo/mid/epi {m['apd90_endo_ms']:.0f}/{m['apd90_mid_ms']:.0f}/{m['apd90_epi_ms']:.0f}  "
                   f"({time.time() - t0:.0f} s)", flush=True)
@@ -63,10 +66,10 @@ if __name__ == "__main__":
             z = np.load(f)
             ecg = z["ecg"] - np.median(z["ecg"][z["t"] > z["t"].max() - 50])
             m = markers[f"{s}_{d}"]
-            ax.plot(z["t"], ecg, color=SEX_COLORS[s], lw=1.6, label=f"{s} (QT {m['qt_ms']:.0f} ms)")
+            ax.plot(z["t"], ecg, color=SEX_COLORS[s], lw=1.6, label=f"{s} (QT {m['qt_tissue_ms']:.0f} ms)")
         ax.set_title(d, loc="left")
         ax.set_xlim(0, 600)
-        ax.set_ylim(-0.01, 0.02)
+        ax.set_ylim(-0.004, 0.006)
         ax.set_xlabel("Time (ms)")
         ax.grid(color="#e4e3df")
         ax.legend(frameon=False, fontsize=8)
