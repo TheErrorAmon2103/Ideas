@@ -54,13 +54,20 @@ def pseudo_ecg(v, x_cm, diffusivity, electrode_cm):
 
 
 def simulate_strand(model, sex, overrides=None, layer_overrides=None, cl=1000.0, prepace_beats=300,
-                    tissue_beats=2, dt=0.005, log_interval=1.0, diffusivity=None, length_cm=None,
+                    tissue_beats=2, dt=0.001, log_interval=1.0, diffusivity=None, length_cm=None,
                     stim_cells=5, stim_duration=1.0, threads=None):
     """Pre-pace one cell per layer, load those states into the strand, run
     ``tissue_beats`` beats and return the last one.
 
     Returns a dict with t (ms from the stimulus), x (cm), layers, v (time x
     cells), ecg, and the settings used.
+
+    Step size: myokit's tissue solvers use forward Euler. With dt >= 0.0025 ms
+    ORd's subspace calcium (cass) runs away to millimolar levels in cells that
+    are excited by their neighbours rather than by the stimulus, and mid-wall
+    cells never repolarise (also with Rush-Larsen, and also in
+    myokit.Simulation1d). At dt = 0.001 ms a propagated mid cell reproduces the
+    single-cell (CVODES) APD90 exactly, so that is the default.
     """
     if threads is not None:
         os.environ["POCL_MAX_PTHREAD_COUNT"] = str(threads)
