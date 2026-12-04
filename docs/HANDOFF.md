@@ -27,7 +27,10 @@ channel activity separately for women and men (male-only, female-only and pooled
   ion channels. Closest: Jæger, Wall & Tveito 2019 *Chaos* (identifiability, not sex-split); Lakshmikanthan
   et al. 2026 bioRxiv (sex-split identifiability, but blood-flow parameters, not ion channels).
 - "AI decoder by sex with cross-sex testing": **3/5**. Ingredients exist separately: Nishikimi et al. 2026
-  *PLOS Digit Health* (ECG→conductances, sex-blind); Fogli Iseppe et al. 2021 *Clin Pharmacol Ther*
+  *PLOS Digit Health* 5(8):e0001624, doi:10.1371/journal.pdig.0001624 — recovers 15 parameters incl.
+  I_Kr, late I_Na, I_K1, I_Ks, I_to, SERCA from 30,720 synthetic 12-lead ECGs (UT-Heart simulator);
+  **no sex variable, no real-ECG validation, no identifiability analysis** — the gap my idea occupies;
+  Fogli Iseppe et al. 2021 *Clin Pharmacol Ther*
   (cross-sex transfer, not ECG); Qian et al. 2025 *Nat Cardiovasc Res* (digital twins with Gaussian process
   emulators; pooled; found lower I_Kr + I_Ks in women).
 - Google Scholar was blocked for automated searches, so I'm running the manual checklist in the report.
