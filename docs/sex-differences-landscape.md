@@ -153,6 +153,35 @@ stronger claim than promising three organs.
 Framing to use: *the method is organ-agnostic; the data is not.* Heart first because it is the only organ
 where the inputs exist. Smooth muscle is the plausible second (and links to the migraine/vascular thread).
 
+### Dropping the sex axis for non-cardiac organs (searched 4 Dec 2026)
+
+The sex axis is specific to my cardiac project. For other organs the general question stands on its own:
+**given a validated biophysical model of an excitable tissue and a standard clinical recording, which
+channel defects are recoverable, and which are confounded with each other?** Without the sex axis, no
+sex-specific table is needed — only a forward model and a surface signal. But the organs are not equally open.
+
+| Thread | Status | Evidence |
+|---|---|---|
+| **Cardiac + sex** | 4/5 novel — the flagship | see `prior-art-report.md` |
+| **Skeletal muscle, no sex** | **Appears open** | Forward models exist (Cannon: two-compartment fibre, sarcolemmal + t-tubular, Na⁺/Cl⁻/Kir/Kdr). Used to show a **0.6 mV** shift in Na_v1.4 activation causes myotonia then depolarised paralysis. **No inverse/identifiability work found**, and nothing on the Cl⁻ side |
+| **EEG / cortex** | **Crowded** | Identifiability of neural population models fitted to EEG is an active subfield: structural vs practical identifiability on a 22-param model fitted to 82 individuals' EEG (2019); sensitivity-guided Bayesian estimation for Jansen–Rit; *Epilepsia* 2025 fits NMM to paediatric sleep EEG and varies "ion channel conductance" parameters |
+| **Cardiac, no sex** | Already done | Jæger, Wall & Tveito 2019 |
+
+**Caveat / possible opening on EEG:** in most neural mass models the "conductances" are *network
+connectivity* terms, not biophysical channel conductances. Channel-level identifiability from EEG may still
+be unasked — but claiming that fine distinction means entering a crowded field, so it needs a lot of reading
+first.
+
+**Why muscle is the best second thread:**
+1. Forward models are validated; only the inverse direction is missing.
+2. The clinical signal already exists and is standardised — short/long exercise EMG testing, whose
+   recognised patterns clinicians already use to point toward Na⁺ vs Cl⁻ vs Ca²⁺ channel disease.
+   **So clinicians already do this inference informally; nobody has formalised what is recoverable.**
+3. EMG sits closer to the fibre than an ECG does to a myocyte — less blurring to invert.
+
+**To verify before relying on the muscle gap:** search `"periodic paralysis" OR myotonia "parameter
+estimation" muscle fiber model` and `EMG "inverse" "ion channel" muscle simulation` on Google Scholar.
+
 ### Candidate extensions of my question (unranked, to refine)
 
 - **Cardiac (current project):** per-sex identifiability of conductances from ECG.
