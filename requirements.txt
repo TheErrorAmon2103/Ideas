@@ -2,3 +2,4 @@ myokit>=1.35      # needs a C compiler and SUNDIALS (CVODES); tissue runs need a
 numpy>=2.0
 scipy>=1.10
 matplotlib>=3.7
+pytest
