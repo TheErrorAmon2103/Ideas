@@ -1,0 +1,84 @@
+# Research claim and priority record
+
+> **Draft — rewrite this in my own words before publishing or showing anyone.**
+> The point of this document is a dated, specific statement of what I am claiming, so that
+> priority is established by the date of the commit that adds it (and, better, by an OSF
+> registration or preprint carrying the same text).
+
+**Author:** [name]
+**Affiliation:** [college], first-year MBBS
+**Date of first written statement:** 4 December 2026
+**Repository history begins:** see `git log` — first simulation commits November 2026
+
+---
+
+## The claim
+
+Ion-channel conductances can be estimated from electrocardiograms using simulation-trained
+models. This has been demonstrated (Nishikimi et al., *PLOS Digit Health* 2026;5(8):e0001624,
+doi:10.1371/journal.pdig.0001624) with errors that vary roughly 16-fold across channels
+(I_Kr 0.06 → SERCA 0.98). That work carries **no sex variable** and reports **no identifiability
+analysis**, both stated by its authors as limitations.
+
+Ion-channel densities differ between women and men and between layers of the ventricular wall.
+
+**I claim that the question logically prior to any such decoder is unasked:**
+
+> **Which ion-channel conductances are formally recoverable from a surface ECG, in which wall
+> layer, and does the answer differ between women and men?**
+
+And the specific sub-claims:
+
+1. **Identifiability itself is sexed.** The precision with which each conductance can be recovered
+   differs between male and female models — not merely the value of the conductance.
+2. **Therefore some reported sex differences in channel estimates may be partly artefacts of
+   measurement**, because an estimator that is sharper in one sex will produce systematically
+   different distributions even from identical underlying biology.
+3. **The ordering is predictable from the physiology.** Women's longer action potentials give slow
+   currents and calcium handling more time to shape the plateau; men's more prominent epicardial
+   notch exposes I_to.
+
+## Evidence as of this date (single-cell level; see README findings 1–5)
+
+From perfect three-layer action potentials with 1 mV noise, all 12 conductances are locally
+identifiable in both sexes, but **with sex-dependent precision**:
+
+| Cramér-Rao SD of log(conductance) | Men | Women |
+|---|---|---|
+| Condition number of sensitivity matrix | 476 | 228 |
+| I_Ks | 0.11 | **0.06** |
+| Jrel (Ca release) | 0.23 | **0.07** |
+| I_to | **0.018** | 0.041 |
+| I_Kr (best in both) | 0.006 | 0.005 |
+
+## Pre-registered predictions (stated before the work is done)
+
+1. Projecting from action potentials to an ECG will **lose** identifiability for most conductances,
+   and the loss will be **unequal between the sexes**.
+2. The sex ordering above (I_Ks and Ca-release better in women; I_to better in men) will **survive**
+   the projection to the ECG for at least I_Ks.
+3. On the FDA ECGRDVQ dofetilide data, inferred G_Kr will fall with drug concentration while other
+   conductances stay approximately flat, with placebo as negative control — and the confidence
+   interval on inferred G_Kr will be **narrower in women** than in men.
+
+Prediction 3 is the falsifiable clinical test. If inferred G_Kr does not track dose, the approach fails.
+
+## What is mine and what is not
+
+- **Mine:** the question above and sub-claims 1–3; the decision to split identifiability by sex.
+- **Not mine, and cited as prior art:** the identifiability machinery (Jæger, Wall & Tveito 2019,
+  *Chaos*, doi:10.1063/1.5087629); the sex × layer conductance table (Peirlinck, Sahli Costabal &
+  Kuhl 2021, *Front Physiol* 12:708435); the ORd cell model (O'Hara et al. 2011); the ECG-to-
+  conductance decoder (Nishikimi et al. 2026); cross-sex transfer design (Fogli Iseppe et al. 2021);
+  sex-split identifiability applied to haemodynamics, not ion channels (Lakshmikanthan et al. 2026,
+  bioRxiv doi:10.64898/2026.09.17.752488).
+- **Assistance:** simulations and prior-art searching were carried out with AI assistance; the
+  research question, direction and claims are mine. Full prior-art report in `prior-art-report.md`.
+
+## Priority steps taken
+
+- [ ] This document committed to a dated repository
+- [ ] OSF project registered (osf.io) — gives a citable DOI and a fixed date
+- [ ] Repository made public
+- [ ] Conference abstract submitted (dated, named, public)
+- [ ] Preprint posted once the AP→ECG result exists
