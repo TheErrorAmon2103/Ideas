@@ -32,7 +32,7 @@ channel activity separately for women and men (male-only, female-only and pooled
   emulators; pooled; found lower I_Kr + I_Ks in women).
 - Google Scholar was blocked for automated searches, so I'm running the manual checklist in the report.
 
-## What has been built (code: github.com/TheErrorAmon2103/Ideas, branch `claude/poincare-channelopathy`, folder `projects/36-sex-specific-channel-mapping`)
+## What has been built (code: github.com/TheErrorAmon2103/Ideas, branch `main`; my other ideas and projects 01/05 are on branch `archive/all-ideas`)
 
 - **Model:** O'Hara-Rudy 2011 human ventricular cell model, with sex × layer conductance factors from
   Peirlinck, Sahli Costabal & Kuhl 2021 (*Front Physiol* 12:708435). Simulated with myokit (Python).

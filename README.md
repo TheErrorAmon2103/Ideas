@@ -1,4 +1,4 @@
-# 36 · Sex-Specific In-Silico Channel Mapping (work in progress)
+# Sex-Specific In-Silico Channel Mapping (work in progress)
 
 **Question.** Ion-channel densities differ between women and men and between layers of the
 ventricular wall. Which of those channel conductances can actually be *recovered* from
@@ -8,7 +8,7 @@ electrical recordings, and is the answer different for women and men?
 blurred sum of the whole heart's activity, so electrodes cannot "localise channels" directly. The
 workable route is to simulate hearts whose conductances are known, generate their electrical
 signals, and ask which conductances can be inverted, and how well. This project is the
-"identifiability audit" (Design A) from the companion research report: build a sex-specific
+"identifiability audit" described in [`docs/prior-art-report.md`](docs/prior-art-report.md): build a sex-specific
 forward model, measure what is identifiable in each sex *before* training any inverse network,
 then validate on real drug-challenge ECGs (FDA ECGRDVQ dofetilide arm, where the true change is
 I_Kr block).
@@ -42,6 +42,7 @@ run_strand.py               strand pseudo-ECGs for men and women x control / LQT
 run_identifiability.py      the same analysis on the strand's ST-T waveform (not yet trustworthy, see below)
 run_multibeat.py            several consecutive tissue beats, to test whether single-cell beat-to-beat failures survive coupling
 results/                    small committed outputs
+docs/                       prior-art (novelty) report, research notes, and HANDOFF.md for continuing with any AI
 ```
 
 ## Install and run
