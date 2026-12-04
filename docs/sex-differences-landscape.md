@@ -134,6 +134,25 @@ K⁺ channels.
 3. **Everything measures outcome, not readability.** Across all three systems, the literature asks "who gets
    sicker". Nobody asks "whose signal carries more information about which channel is broken".
 
+### The binding constraint: sex-specific model inputs (searched 4 Dec 2026)
+
+The analysis needs a **sex-specific conductance table** as input. Checked which organs have one:
+
+| Organ | Sex-specific model | Source |
+|---|---|---|
+| **Heart** | Yes, several | Yang & Clancy 2012; Peirlinck 2021; sex-specific electromechanical models, bioRxiv 2025 |
+| **Vascular smooth muscle** | **Yes, one** | Hernandez-Hernandez et al., *eLife* 2024 — mesenteric artery, sex-specific K_v2.1 / Ca_v1.2, predicts greater female sensitivity to Ca²⁺-channel blockers |
+| **Skeletal muscle** | **None found** | — |
+| **Cortex / EEG** | **None found** | Human cortical models use rodent channel distributions from single neurons; one PLOS Biology study found **no** sex association for somatic HCN channels in human neurons |
+
+**Consequence:** EEG and EMG versions of this question are not currently answerable. Building a "female
+cortical model" today means inventing the sex differences, so the result would measure the assumption,
+not the biology. **The bottleneck is sex-specific expression data, not the method.** Naming that is a
+stronger claim than promising three organs.
+
+Framing to use: *the method is organ-agnostic; the data is not.* Heart first because it is the only organ
+where the inputs exist. Smooth muscle is the plausible second (and links to the migraine/vascular thread).
+
 ### Candidate extensions of my question (unranked, to refine)
 
 - **Cardiac (current project):** per-sex identifiability of conductances from ECG.
