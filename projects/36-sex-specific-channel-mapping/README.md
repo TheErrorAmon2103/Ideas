@@ -161,9 +161,13 @@ mid-wall failure in a thicker or less coupled 3D wall.
 
 1. Add apex-base heterogeneity and a cheap ECG forward model, then repeat the identifiability
    analysis on 12-lead-like signals and compare with the cell-level bound per sex.
-2. Sample populations of conductances per sex and train male-only, female-only and pooled
+2. Train a Gaussian process emulator per sex on a few hundred forward simulations (planned from the
+   start), so that analyses which need thousands of runs become cheap. Use it for *global*
+   identifiability per sex: the posterior width of each conductance across the whole parameter
+   range, not only at the baseline point used in finding 4.
+3. Sample populations of conductances per sex and train male-only, female-only and pooled
    inverse networks, testing cross-sex transfer.
-3. Apply them to ECGRDVQ: the pre-registered prediction is that inferred G_Kr falls with dofetilide
+4. Apply them to ECGRDVQ: the pre-registered prediction is that inferred G_Kr falls with dofetilide
    concentration while other conductances stay flat, with placebo as the negative control.
 
 ## References
