@@ -2,6 +2,29 @@
 
 Self-contained performance work on an existing Python codebase. No cardiac background needed.
 
+## Getting it running
+
+```bash
+git clone <repo url> && cd <repo>
+./setup.sh
+pytest tests/          # ~1 min — confirm this passes BEFORE changing anything
+```
+
+`setup.sh` installs SUNDIALS (the ODE solver) and an OpenCL runtime, then makes a `.venv`.
+
+**It is written for Debian/Ubuntu and uses `apt-get`.** On other systems:
+
+- **macOS:** `brew install sundials pocl`, then run the `python3 -m venv .venv` and `pip install`
+  lines from `setup.sh` by hand. macOS has its own OpenCL, but PoCL is more reliable here.
+- **Windows:** use WSL2 with Ubuntu and run `setup.sh` inside it. Native Windows is not worth the
+  fight.
+- **Either way**, check it worked: `.venv/bin/python -m myokit system` should report Sundials
+  found, and `.venv/bin/python -m myokit opencl` should list at least one device. If OpenCL finds
+  no device, the tissue simulations cannot run — tell me and we'll sort it out.
+
+If you get the environment working on a system other than Ubuntu, please note down what you did.
+I'd like to add it to `setup.sh`.
+
 ## What the code does
 
 It simulates a strip of heart muscle as a row of ~165 connected cells. Each cell is a stiff system
