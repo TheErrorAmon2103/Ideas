@@ -22,6 +22,51 @@ The scale below is used for every verdict in this report. It scores *the claim a
 | **A2** AI that decodes ECGs into channel conductances, trained on male-only, female-only and pooled models and tested across sexes | **3** | ECG→conductance networks, sex-specific heart models and cross-sex transfer tests all exist separately; nobody has combined them | [Nishikimi et al. 2026, PLOS Digit Health 5(8):e0001624](https://doi.org/10.1371/journal.pdig.0001624) (sex-blind); [Fogli Iseppe et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8316283/) (transfer design, not ECG); [Qian et al. 2025](https://doi.org/10.1038/s44161-025-00650-0) (pooled estimator already finds lower I_Kr+I_Ks in women) |
 | **B** Project 05: Poincaré-image features combined with a 1D ResNet for arrhythmia classification (the student's backlog idea; the per-beat image design and inter-patient evaluation were added during implementation) | **3** | Poincaré-image CNNs and image+waveform fusion exist; per-beat images fused with a waveform network under the inter-patient split were not found. The measured gain is within the noise | [García-Isla, Mainardi & Corino, CinC 2021](https://re.public.polimi.it/retrieve/e0c31c12-af02-4599-e053-1705fe0aef77/Lupe_CinC_2021.pdf) (segment-level images, no waveform branch) |
 
+### Primary-source verification, 5 Dec 2026
+
+Two of the three papers that could most damage A1 have now been read in full text rather than
+summarised. Both confirm the claim.
+
+**Nishikimi et al. 2026 (PLOS Digit Health 5(8):e0001624) — full PDF searched.**
+- Zero occurrences of: identifiability, unique/non-unique, ill-posed, confound, degeneracy.
+- Zero occurrences of: sex, female, male, women, men, gender.
+- **Their design is binary.** Table 1: every continuous parameter takes exactly two values
+  (IKr "100% or 70%", Ito "100% or 60%", SERCA "100% or 80%", NCX "100% or 200%", ...). It is a
+  full factorial over on/off perturbations, not a continuous sweep. The task is therefore closer to
+  binary classification than parameter estimation, and **a binary design cannot reveal collinearity**,
+  which is the core of identifiability. Their setup cannot answer the identifiability question even
+  in principle — a structural property, not an oversight.
+- Table 3 MAEs (proposed model, percentage points): IKr 0.06, IKs 0.14, Ito 0.40, IK1 0.07,
+  INa 0.17, INaL 0.04, ICaL 0.16, NCX 0.17, SERCA 0.98, **MK 2.13**, GFib 0.20, GCross 0.05;
+  LV 0.00, EX 99.87% acc, CELL 100% acc. Perturbation sizes differ 20–100 pp, so raw MAEs are not
+  comparable across parameters. Normalised by perturbation: SERCA 4.90%, MK 4.26%, Ito 1.00%,
+  IKs 0.35%, IKr 0.20%, INaL 0.04%.
+- **Retracted:** the earlier idea of cross-checking these MAEs against this project's Cramér-Rao
+  bounds. Different quantities, binary design, unequal perturbations. Do not use it.
+- Quotable: Conclusion — "As a future challenge, it remains to verify whether our method works
+  correctly with real ECGs." Limitations — on paired real ECG + parameter data, "our study does not
+  handle this problem." Discussion — "suggests that each decoder ... can extract parameter-specific
+  information" (an assertion from preliminary experiments, not an analysis).
+
+**Sui et al. 2026 (Europace 28(6):euag133, CC BY) — full PDF searched. NOT a threat.**
+- Zero occurrences of: identifiability, Fisher, Cramér-Rao, singular value, collinearity, inverse
+  problem, recoverability, ill-posed.
+- Their "channel-sensitivity analysis" is defined as "increasing one channel's inhibition fraction
+  from its 5th to 95th empirical percentile **while holding others constant**, and comparing
+  predicted changes in log(1 + risk)". That is one-at-a-time sensitivity of an *outcome* to a known
+  input — the forward direction — and by construction cannot detect the parameter confounding that
+  identifiability is about.
+- They use closely comparable machinery (sex-specific 1D cable, pseudo-ECG, QTc / J-Tpeakc /
+  Tpeak-Tend) and never invert it. **Same model, opposite question** — the cleanest available framing
+  for the related-work section.
+- Minor erosion of **A3** (Claude's proposed FDA validation): Sui validate simulated
+  concentration-QTc against 24 h clinical ECG data including dofetilide. Different test (simulated
+  vs clinical QTc, not inferred conductances), but the ground is partly occupied.
+
+Still unread, and still able to move A1: **Lakshmikanthan et al. 2026** (bioRxiv, the sex-split
+identifiability precedent in haemodynamics) and **Jæger, Wall & Tveito 2019** (the method precedent —
+check whether it stays at single-cell level, which would leave A1b clean).
+
 ### Score revision, 5 Dec 2026
 
 No new searching was done; these reflect what was already in the research notes plus one
