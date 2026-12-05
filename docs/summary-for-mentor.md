@@ -1,6 +1,7 @@
 # Can an ECG tell us which ion channel is faulty — and does the answer differ between men and women?
 
-**Uchitha, first-year MBBS, JSS Academy of Higher Education and Research (JSS AHER).** Computational project, Nov–Dec 2026.
+**Uchitha Siva, first-year MBBS, JSS Academy of Higher Education and Research (JSS AHER).**
+ORCID [0009-0001-9513-4604](https://orcid.org/0009-0001-9513-4604). Computational project, Nov–Dec 2026.
 Code and full prior-art report: github.com/TheErrorAmon2103/Ideas
 
 ---
