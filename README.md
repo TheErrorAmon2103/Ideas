@@ -56,6 +56,7 @@ docs/                       see the index below
 | [`methods-to-state.md`](docs/methods-to-state.md) | Every observation choice that is part of the result (sampling interval, window, sample count, noise model, perturbation size), which claim needs which citation, and the two limitations to state before a reviewer finds them. |
 | [`how-to-improve-identifiability.md`](docs/how-to-improve-identifiability.md) | How to raise identifiability (and what will not work), split by whether a parameter is confounding-limited or sensitivity-limited; and why closing the gap to real recordings makes every bound *larger*. |
 | [`sex-differences-landscape.md`](docs/sex-differences-landscape.md) | Sex differences across cardiac, neurological and muscular channelopathies, with confidence markers and the binding constraint on which organs have sex-specific models at all. |
+| [`reading-queue.md`](docs/reading-queue.md) | What is still unread and why, in priority order. Peirlinck 2021 is a **correctness** check, not a novelty one, and is the only remaining item that can make the work wrong rather than merely incomplete. |
 | [`HANDOFF.md`](docs/HANDOFF.md) | Enough context to continue this project with any AI or collaborator. |
 | [`trial-task-ecg-pipeline.md`](docs/trial-task-ecg-pipeline.md) · [`task-simulation-speed.md`](docs/task-simulation-speed.md) | Self-contained task specs for collaborators. No cardiac background needed. |
 | [`research-notes/`](docs/research-notes) | Raw notes from the prior-art sweeps. Superseded by the report where they disagree. |
