@@ -94,6 +94,32 @@ Open access, so easy to get. Same question as Qian: any per-sex parameter recove
 Relevant only to **project 05** (Poincaré-image beat classification), which is archived on the
 `archive/all-ideas` branch. Skip unless project 05 is revived.
 
+## An asset worth knowing about: Nishikimi's dataset is public
+
+Nishikimi et al. 2026 declare "The author(s) received no specific funding for this work", but their
+data availability statement points at **ut-heart.com/ECGdata_fugaku/database_download.html** — the
+30,720 synthetic 12-lead ECGs were generated with UT-Heart (a multiscale finite-element whole-heart
+simulator developed over ~two decades) on **Fugaku**, a national supercomputer. "No specific
+funding" means no earmarked grant for the analysis, not no resources: they inherited a very large
+pre-existing asset.
+
+**And it is downloadable.** That matters here, because ECG-level identifiability (claim A1b) is
+currently blocked — the 1D transmural strand produces almost no T wave under male Peirlinck
+scaling, so its pseudo-ECG cannot carry the analysis. These are real simulated 12-lead ECGs from a
+full 3D heart with ground-truth parameters attached.
+
+- **Serves A1b** (ECG-level conductance identifiability, sex-agnostic, independently scored 4/5).
+- **Does not serve A1**: the dataset has no sex variable at all — anatomy enters only as a single
+  LV sphericity index. Verified by full-text search.
+- **Framing writes itself:** using their own published dataset to answer the identifiability
+  question their authors list as a limitation.
+- Check the licence and terms before use, and verify the parameter definitions in their Table 1
+  against what the download actually contains. Their design is binary — every continuous parameter
+  takes exactly two values — so the sampling may be unsuitable for a sensitivity matrix without
+  regenerating or interpolating. **Check this before planning any work on it.**
+
+January at the earliest.
+
 ## January, for the second sex-table robustness test (not novelty checks)
 
 - **Yang & Clancy 2012**, *Front Physiol* — the source Peirlinck's table passes through.
