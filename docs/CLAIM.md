@@ -98,7 +98,28 @@ Prediction 3 is the falsifiable clinical test. If inferred G_Kr does not track d
 
 ## What is mine and what is not
 
-- **Mine:** the question above and sub-claims 1–3; the decision to split identifiability by sex.
+- **Mine, and dated by my own first written statement of it (November 2026), verbatim:**
+  > "Electrical activity in channelopathies can be mapped by electrodes right, like leads, now I
+  > want to use ai to decipher these readings differing in men and women but also **the locations of
+  > these channels** will help us **pinpoint which channels** have more wirey electrical activity
+  > **in women compared to men**."
+
+  Three of the four elements of the present claim are in that sentence, before any literature search
+  was run: **channel by channel** ("pinpoint which channels"), **by wall layer** ("the locations of
+  these channels") and **by sex** ("in women compared to men"). The layer dimension in particular is
+  not an obvious thing to ask for and it is load-bearing — the whole analysis observes all three
+  layers. Sub-claims 1–3 are also mine.
+
+- **The reframe, which came out of the prior-art work rather than from me:** the term
+  *identifiability*, and the shift from *"use AI to decipher these readings"* (performing the
+  decoding — Nishikimi's published ground) to *"ask first whether each conductance is recoverable at
+  all, and whether recoverability itself differs by sex"* (the unoccupied question). My original
+  instinct already contained the premise, since "pinpoint **which** channels" presupposes that some
+  may be recoverable and others not — that is identifiability in ordinary language. What I did not
+  have was the word, the formal machinery, or the knowledge that it was an unasked question with its
+  own literature. **The target was mine; the framing came from the analysis.** Stated this way
+  deliberately: an inflated version would make the AI-assistance disclosure below dishonest, and
+  that disclosure is part of what protects this claim.
 - **Not mine, and cited as prior art:** the identifiability machinery (Jæger, Wall & Tveito 2019,
   *Chaos*, doi:10.1063/1.5087629); the sex × layer conductance table (Peirlinck, Sahli Costabal &
   Kuhl 2021, *Front Physiol* 12:708435); the ORd cell model (O'Hara et al. 2011); the ECG-to-
