@@ -20,7 +20,7 @@ I_Kr block).
 | Sex × layer forward model (single cell) | ✅ O'Hara-Rudy 2011 + Peirlinck 2021 sex × (endo/mid/epi) scaling, table verified against the paper 5 Dec |
 | Transmural strand + pseudo-ECG | ✅ runs; numerical pitfall found and fixed (below) |
 | Cell-level identifiability (upper bound) | ✅ 13 parameters, recomputed 5 Dec under the corrected table |
-| Strand pseudo-ECG, sex × LQT1/2/3 | ⚠️ ran, but **predates the 5 Dec I_pCa fix** — needs re-running (findings 3, 5) |
+| Strand pseudo-ECG, sex × LQT1/2/3 | ✅ all 8 cases re-run 5 Dec under the corrected table; multi-beat LQT2 too (findings 3, 3b, 5) |
 | ECG-level identifiability | ⬜ needs a forward model with apex-base geometry (see findings) |
 | Population sampling + inverse network | ⬜ |
 | Validation on ECGRDVQ (dofetilide vs placebo) | ⬜ |
@@ -108,13 +108,15 @@ The ORd CellML file is downloaded on first use from the
 > 4d): Peirlinck's I_pCa scaling row had been applied to the L-type calcium current. Every number
 > changed.
 >
-> - **Current, recomputed under the corrected table:** findings **1**, **4**, **4b**, **4c**.
+> - **Recomputed under the corrected table:** findings **1**, **3**, **3b**, **3c**, **4**, **4b**,
+>   **4c**, **5**. The strand and multi-beat re-runs completed on 5 Dec.
 > - **Robust regardless** (a numerical result, not a physiological one): finding **2**.
-> - **Pending re-run, provisional:** findings **3** and **5** — both rest on strand simulations made
->   before the fix. Re-running them needs ~20 min of compute per beat and does not block the
->   December abstract, which rests on finding 4.
+> - **Not re-run:** only the grid-spacing test inside finding 3, flagged there.
 >
-> Three earlier claims were withdrawn outright; they are listed in **4d** rather than deleted.
+> Findings 3 and 5 both survived the correction, and the re-run made 3 stronger: see the
+> intrinsic-versus-tissue gradient argument there. Four claims have been withdrawn — three listed
+> in **4d**, plus an apparent female-specific beat-to-beat instability that turned out to be an
+> artefact of the error (see **5**). They are recorded rather than deleted.
 
 
 **1. Female cells repolarise later in every layer** (1 Hz pacing, steady state):
@@ -314,25 +316,49 @@ other parameter known exactly. Yet it carries the largest sex × layer factor in
 3.17×). So most of the *observable* sex difference in the action potential must come from the other
 currents, not from the one that carries the biggest factor. That is worth reporting in its own right.
 
-**5. Tissue coupling suppresses the female LQT2 mid-wall failure.**
-> ⚠️ **Pending re-run**, same reason as finding 3: these strand and multi-beat results predate the
-> I_pCa correction of 5 Dec 2026. Provisional until recomputed.
+**5. Tissue coupling suppresses the female LQT2 mid-wall failure — and the correction removed an
+apparent instability.** *Re-run on 5 Dec 2026 under the corrected table; the headline survives, one
+sub-result disappeared.*
 
-An isolated female mid cell with
-I_Kr halved fails to repolarise on every other beat (2:1, CVODES). In the coupled strand, it does not:
-after the first beat, every cell in both sexes repolarises on every beat (4 beats at 1 Hz, dt 0.001 ms).
+An isolated female mid cell with I_Kr halved fails to repolarise on every other beat (2:1, CVODES).
+In the coupled strand it does not: every cell in both sexes repolarises on every beat, across all
+four beats at 1 Hz, dt 0.001 ms.
 
-| Time above −60 mV (ms), beats 2–4 | Endo | Mid | Epi |
-|---|---|---|---|
-| Male LQT2 | 363 | 359 | 334 |
-| Female LQT2 | 435–440 | 445–456 | 408–414 |
+| Time above −60 mV (ms) | Endo | Mid | Epi | Beat-to-beat range |
+|---|---|---|---|---|
+| Male LQT2 | 361.7–362.1 | 356.8–357.8 | 335.6 | ≤ 1.0 ms |
+| Female LQT2 | 427.1–427.6 | 420.4–420.6 | 398.2–398.6 | ≤ 0.5 ms |
 
-The first female beat is a transient. Its mid cells start from the isolated-cell state, part-way through a
-failed beat, at −25 mV. This also explains the anomalous 558 ms female LQT2 QT in the single-beat
-runs, which recorded only that first beat. Single-beat tissue results should therefore discard the first
-beat whenever an isolated cell is not periodic at 1:1. Coupling to the better-repolarising endo and epi
-layers is the likely rescue. A 1D strand is a strong coupling case, so this does not rule out
-mid-wall failure in a thicker or less coupled 3D wall.
+**A sub-result that did not survive, recorded because it mattered.** Under the pre-correction table
+the female mid layer wobbled markedly from beat to beat — 467.2, 444.6, 452.3, 455.5 ms, a range of
+22.6 ms — which looked like a damped alternans, i.e. a borderline instability specific to women.
+Under the corrected table that is gone: the same layer reads 420.6, 420.6, 420.5, 420.4 ms, a range
+of 0.2 ms, at steady state from the first beat. **The apparent female-specific beat-to-beat
+instability was an artefact of the conductance-table error, not a result.** Nothing should be built
+on it.
+
+This cuts both ways and both are worth saying. It strengthens the headline — coupling suppresses
+the mid-wall failure cleanly, with no residual wobble to explain away — and it removes something
+that could have been written up as a near-arrhythmic signal in women. Had the error gone unnoticed,
+that is the claim most likely to have been published and then contradicted.
+
+**A second change: the mid layer is no longer the longest in tissue.** Under the corrected table,
+coupled mid cells repolarise *before* endo cells in both sexes (female 420.5 vs 427.3 ms; male
+357.2 vs 361.9 ms), where previously female mid was the longest layer (467 vs 442 ms). In
+*isolated* cells mid is still much the longest (female 342.8 vs 302.3 ms). So the classic
+long-APD M-cell signature is present in the cell and abolished by coupling in a 1D strand. That is
+consistent with the long-standing observation that M-cell APD prolongation is strongly attenuated
+by electrotonic load in intact tissue, but it means this model does not reproduce a mid-wall island
+of late repolarisation, and any claim resting on one would not hold here.
+
+Coupling to the better-repolarising endo and epi layers is the likely rescue mechanism. A 1D strand
+is a strong-coupling case, so none of this rules out mid-wall failure in a thicker or less
+well-coupled 3D wall — which remains the main caveat on this finding.
+
+*An earlier version of this finding discussed a first-beat transient and an anomalous 558 ms female
+LQT2 QT. Both were features of the pre-correction runs and are absent now: the corrected strand is
+periodic from beat 0. The methodological lesson still stands — discard the first tissue beat
+whenever the isolated cell is not periodic at 1:1.*
 
 ![LQT2 over four tissue beats](results/multibeat/multibeat_LQT2.png)
 
