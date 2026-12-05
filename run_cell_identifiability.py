@@ -25,7 +25,13 @@ from chanmap.identifiability import analyse, sensitivity_matrix
 from chanmap.single_cell import steady_state
 from chanmap.tables import LAYERS, SEXES, layer_factors
 
-PARAMS = ["INaL", "Ito", "ICaL", "IKr", "IKs", "IK1", "INaCa", "INaK", "IKb", "Jrel", "Jup", "CMDN"]
+# 13 parameters. IpCa was added on 5 Dec 2026: the Peirlinck factor that this repo had
+# wrongly applied to ICaL belongs to the sarcolemmal Ca pump (see tables.py), so IpCa now
+# carries a sex difference of up to 3.17x and cannot be left out of the analysis. ICaL stays
+# because it is a major current and the main non-IKr drug target, even though Peirlinck
+# apply no sex or layer scaling to it.
+PARAMS = ["INaL", "Ito", "ICaL", "IpCa", "IKr", "IKs", "IK1", "INaCa", "INaK", "IKb",
+          "Jrel", "Jup", "CMDN"]
 SEX_COLORS = {"male": "#2a78d6", "female": "#eb6834"}
 GRID = np.arange(0.0, 600.0, 2.0)
 

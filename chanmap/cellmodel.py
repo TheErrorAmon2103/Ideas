@@ -14,6 +14,7 @@ TARGETS = {
     "INaL": "INaL.GNaL",
     "Ito": "Ito.Gto",
     "ICaL": "ICaL.PCa",
+    "IpCa": "IpCa.GpCa",        # sarcolemmal Ca pump (PMCA); see tables.py
     "IKr": "IKr.GKr",
     "IKs": "IKs.GKs",
     "IK1": "IK1.GK1",

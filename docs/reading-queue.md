@@ -39,6 +39,43 @@ then emailing the corresponding author — reviews are usually shared on request
 or calibration in sex-specific models; and the reference list, which is a ready-made map of who
 works on this.
 
+## The methodological lineage — thin, and the cheapest gap to close
+
+Everything above is *novelty* searching: has anyone done my specific thing. A paper also needs the
+methodological ancestry of the question, and that is currently close to absent. A methods-oriented
+reviewer will notice. These are framing reads, not deep ones, and all are open access.
+
+- **Gutenkunst et al. 2007**, "Universally sloppy parameter sensitivities in systems biology
+  models", *PLoS Comput Biol* 3(10):e189. **The foundational paper.** Systems-biology models
+  generically have sensitivity eigenvalue spectra spanning many decades, so most parameter
+  *combinations* are unrecoverable even while model *predictions* stay well constrained. Jæger's
+  condition number of order 10⁶ **is** sloppiness in this sense, and so is the condition number
+  this project reports. Not citing it reads as not knowing it exists.
+- **Raue et al. 2009**, *Bioinformatics* 25(15):1923–1929 — profile likelihood for practical
+  identifiability. The standard reference, and the method Lakshmikanthan 2026 used.
+- **Chis, Banga & Balsa-Canto 2011**, *PLoS ONE* 6(11):e27755 — structural vs practical
+  identifiability. The distinction this project's claims rest on, so it should be cited where the
+  claim is stated.
+
+## Search coverage: what has never been looked at
+
+Stated plainly because a documented absence is a citable methods sentence and an undocumented one
+is a guess.
+
+- **Google Scholar: never searched.** Blocked in every session. The largest hole — Scholar indexes
+  theses, conference abstracts and non-indexed preprints, and its "cited by" beats every API used.
+- **CinC 2024–2026: effectively uncovered**, and Computing in Cardiology is *the* venue for this
+  work. Needs a hand-scan of the proceedings indexes.
+- **Conference abstracts generally: the likeliest hiding place for a scoop.** Identifiability
+  analyses often appear as a CinC/EMBC/Heart Rhythm abstract a year or two before the paper, and
+  are badly indexed everywhere. Not fixable with better queries.
+- **arXiv: not covered at all** — Europe PMC does not index it. A specific hole under A2 (ML inverse
+  inference), less so A1.
+- **Systematic bias:** every query string here was chosen by one searcher (AI-assisted), so framings
+  nobody thought of were never searched. The five full-text reads partly compensate — Solís-Lemus
+  surfaced from Lakshmikanthan's discussion, not from a query — but the real fix is **a domain
+  expert reading `prior-art-report.md` and being asked what is missing.**
+
 ## Useful, not blocking
 
 ### 3. Qian et al. 2025 — *Nat Cardiovasc Res*

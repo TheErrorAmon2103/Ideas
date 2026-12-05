@@ -9,8 +9,23 @@ transcript data (20 human hearts) via Yang & Clancy 2012. Other published
 tables disagree (Yang & Clancy 2012 supplement; Doherty 2025 endo-only), so the
 choice is a modelling assumption to report.
 
-"I_pCa" in the published table is the L-type calcium permeability (P_Ca of
-I_CaL), "Ca release" scales RyR release and "Ca uptake" scales SERCA.
+CORRECTION, 5 Dec 2026 (verified against the paper, not a summary). This table
+previously mapped the published "IpCa" row onto the L-type calcium permeability
+(ICaL.PCa). That was WRONG, and it mattered: the row runs 0.70-3.17, so ICaL was
+being scaled by up to 3.17x when Peirlinck intend no sex or layer scaling of
+ICaL at all. Peirlinck sec. 2.2.1 says in plain words: "the mRNA expression of
+ATP2B4 (Ca2+ ATPase 4) to scale the sarcolemmal calcium pump current IpCa", and
+their supplementary gene table heads the same row "Ca2+ ATPase 4". ATP2B4 is
+PMCA4, a plasma-membrane calcium PUMP, not the L-type channel (CACNA1C). There
+is no ICaL row anywhere in Table 1 or the gene table; ICaL appears in that paper
+only as a current drugs block. The factor now acts on IpCa.GpCa, and ICaL
+carries no sex/layer factor, which is Peirlinck's intent.
+
+All 72 numeric values were transcribed correctly; the error was in what one row
+MEANS. The label is genuinely confusing, because ORd's own L-type permeability
+parameter is named PCa.
+
+"Ca release" scales RyR release and "Ca uptake" scales SERCA.
 """
 
 LAYERS = ("endo", "mid", "epi")
@@ -21,7 +36,7 @@ _ROWS = {
     #          M epi  M mid  M endo  F epi  F mid  F endo
     "INaL":  (0.77, 1.06, 1.06, 0.65, 0.93, 0.93),
     "Ito":   (4.00, 4.00, 1.00, 4.00, 4.00, 1.00),
-    "ICaL":  (0.70, 1.97, 0.79, 1.26, 3.17, 1.27),
+    "IpCa":  (0.70, 1.97, 0.79, 1.26, 3.17, 1.27),
     "IKr":   (1.20, 0.88, 1.10, 0.96, 0.70, 0.87),
     "IKs":   (1.16, 1.10, 1.10, 0.93, 0.88, 0.88),
     "IK1":   (1.07, 1.39, 1.07, 0.76, 1.18, 0.91),
