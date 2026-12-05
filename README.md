@@ -152,13 +152,14 @@ inferred parameter.
 
 | | Men | Women |
 |---|---|---|
-| Condition number of the sensitivity matrix | 476 | 228 |
-| Best determined | I_Kr (SD of log ≈ 0.006) | I_Kr (0.005) |
-| Worst determined | CMDN 0.26, Jrel 0.23, I_Ks 0.11 | CMDN 0.14, IKb 0.08, I_NaL 0.07 |
-| I_Ks | 0.11 | 0.06 (better in women) |
-| Jrel (Ca release) | 0.23 | 0.07 (better in women) |
-| I_to | 0.018 | 0.041 (better in men) |
-| Most collinear triple (γ) | I_NaL / I_Ks / Jrel (9.7) | I_Ks / NCX / CMDN (7.4) |
+| Condition number of the sensitivity matrix | 1009 | 612 (better conditioned) |
+| Best determined | I_Kr (SD of log 0.0051) | I_Kr (0.0059) |
+| Worst determined | CMDN 0.54, Jrel 0.38, I_pCa 0.27 | I_pCa 0.36, Jrel 0.14, CMDN 0.15 |
+| I_Ks | 0.158 | 0.108 (better in women) |
+| Jrel (Ca release) | 0.383 | 0.137 (better in women, 2.8×) |
+| CMDN | 0.542 | 0.151 (better in women, 3.6×) |
+| I_to | 0.0376 | 0.0282 (**better in women** — this reversed, see 4d) |
+| Most collinear triple (γ) | I_NaL / I_Ks / J_up (12.3) | I_NaL / I_Ks / Jrel (13.1) |
 
 Values are Cramér-Rao bounds on the SD of log(conductance), estimated jointly with all other
 conductances, at the baseline of each sex. γ is the Brun 2001 collinearity index; > 10–15 means
@@ -170,29 +171,43 @@ each bound by the bound that would hold if all other parameters were known exact
 
 | | alone (M) | joint (M) | loss | alone (F) | joint (F) | loss |
 |---|---|---|---|---|---|---|
-| I_NaL | 0.0050 | 0.0837 | 16.8× | 0.0060 | 0.0718 | 11.9× |
-| I_Ks | 0.0069 | 0.1105 | 15.9× | 0.0046 | 0.0621 | 13.5× |
-| I_NaCa | 0.0034 | 0.0426 | 12.7× | 0.0025 | 0.0316 | 12.4× |
-| I_Kb | 0.0051 | 0.0594 | 11.7× | 0.0065 | 0.0801 | 12.4× |
-| J_rel | 0.0270 | 0.2265 | **8.4×** | 0.0366 | 0.0662 | **1.8×** |
-| CMDN | **0.0824** | 0.2635 | 3.2× | **0.0314** | 0.1370 | 4.4× |
+| I_Ks | 0.0069 | 0.1578 | 22.9× | 0.0051 | 0.1081 | 21.4× |
+| I_NaL | 0.0050 | 0.1051 | 21.2× | 0.0051 | 0.0973 | 19.1× |
+| I_NaCa | 0.0038 | 0.0715 | 18.8× | 0.0026 | 0.0362 | 13.8× |
+| J_rel | 0.0250 | 0.3830 | **15.3×** | 0.0349 | 0.1367 | **3.9×** |
+| I_Kb | 0.0048 | 0.0706 | 14.6× | 0.0058 | 0.0788 | 13.5× |
+| J_up | 0.0084 | 0.0917 | 10.9× | 0.0122 | 0.0459 | 3.8× |
+| CMDN | 0.0517 | 0.5424 | 10.5× | 0.0306 | 0.1509 | 4.9× |
+| I_Kr | 0.0007 | 0.0051 | 7.3× | 0.0007 | 0.0059 | 8.8× |
+| I_pCa | **0.1176** | 0.2738 | 2.3× | **0.1416** | 0.3603 | 2.5× |
+| I_to | 0.0215 | 0.0376 | 1.7× | 0.0163 | 0.0282 | 1.7× |
 
-- **Confounding-limited** (I_NaL, I_Ks, I_NaCa, I_Kb, I_CaL): alone these are among the best-seen
-  parameters in the model (0.002–0.007) and lose 10–17× to compensation by others. Addressable by
-  experimental design — varied pacing, multiple drug conditions, re-parameterisation.
-- **Sensitivity-limited** (CMDN above all, then J_rel, I_NaK, I_to): CMDN is 0.082 even with
-  everything else known. **No change to stimulus or sampling can fix this**, because CMDN and J_rel
-  carry no transmembrane charge — a voltage measurement is blind to them by construction.
-- **I_NaCa is the confounding hub**: it appears in 8 of the 15 worst collinear subsets in men and
-  12 of 15 in women.
+- **Confounding-limited** (I_Ks, I_NaL, I_NaCa, J_rel in men, I_Kb): alone these are among the
+  best-seen parameters in the model (0.004–0.007) and lose 14–23× to compensation by others.
+  Addressable by experimental design — varied pacing, multiple drug conditions, re-parameterisation.
+- **Sensitivity-limited** (**I_pCa above all**, then CMDN and J_rel): I_pCa is 0.118 (men) and
+  0.142 (women) even with every other parameter known exactly, and loses only 2.3–2.5× to
+  confounding. **No change to stimulus or sampling can fix this.** For CMDN and J_rel the reason is
+  that they carry no transmembrane charge, so a voltage measurement is blind to them by
+  construction; for I_pCa it is that the sarcolemmal pump is a small background current.
+- **I_NaL and I_Ks are the confounding hubs.** I_Ks appears in **all 15** of the worst collinear
+  subsets in women and 12 of 15 in men; I_NaL in 12 of 15 in both. *This replaces the earlier claim
+  that I_NaCa was the hub, which was an artefact of the I_pCa/I_CaL error (see 4d).*
+- **The worst triples now exceed Brun's threshold.** γ = 12.3 for {I_NaL, I_Ks, J_up} in men and
+  13.1 for {I_NaL, I_Ks, J_rel} in women, inside the γ > 10–15 band Brun 2001 calls practically
+  non-identifiable. Under the old (erroneous) 12-parameter run the worst was 9.7, just below. So
+  "all parameters are locally identifiable" is formally true — the condition number is finite — but
+  **specific triples are practically non-identifiable and this must be stated.**
 
 **4c. The female calcium-release advantage is decoupling, not sensitivity — correcting the earlier
 reading.** This README previously explained the sex differences as women's longer APs giving slow
 currents and calcium handling "more time to shape the plateau, so these are easier to see". For
-J_rel that is wrong. The female *alone* bound is slightly **worse** (0.0366 vs 0.0270): in isolation
-the female AP sees calcium release marginally *less* well. The entire 3.4× advantage comes from the
-loss factor falling from 8.4× to 1.8× — in women J_rel is nearly decoupled from the other
-parameters, while in men it is tangled with I_NaL and I_Ks (the worst male triple, γ = 9.7).
+J_rel that is wrong. The female *alone* bound is **worse** (0.0349 vs 0.0250): in isolation the
+female AP sees calcium release *less* well. The entire 2.8× joint advantage comes from the loss
+factor falling from **15.3× to 3.9×** — in women J_rel is far less confounded, while in men it is
+tangled with I_NaL and I_Ks. *This finding survived the I_pCa correction unchanged in direction and
+with a larger absolute effect, which is the strongest evidence available that it is real rather
+than an artefact of one table.*
 
 *Hypothesis, untested:* the longer female AP separates the two processes in time, so calcium release
 finishes before the late repolarising currents act, whereas the shorter male AP makes them
@@ -200,6 +215,27 @@ simultaneous and therefore confounded. **Test:** lengthen the male AP artificial
 pace slower) and see whether male J_rel decoupling approaches the female value. If it does, the sex
 difference in identifiability is a consequence of action potential duration rather than of the
 conductance table. See [`docs/how-to-improve-identifiability.md`](docs/how-to-improve-identifiability.md).
+
+**4d. Retractions forced by the I_pCa correction (5 Dec 2026).** `chanmap/tables.py` had applied
+Peirlinck's I_pCa scaling row to the L-type calcium current. The fix changed every number above.
+Three previously stated claims do not survive and are withdrawn rather than quietly dropped:
+
+1. **"I_to is better identified in men."** It was 0.018 (men) vs 0.041 (women). It is now
+   **0.0376 (men) vs 0.0282 (women) — better in women.** The direction reversed. This falsifies half
+   of sub-claim 3 in [`docs/CLAIM.md`](docs/CLAIM.md) ("men's more prominent epicardial notch
+   exposes I_to"), which has been corrected there.
+2. **"I_NaCa is the confounding hub."** It is now I_Ks and I_NaL (see 4b).
+3. **"I_Kr is marginally better identified in women."** 0.0055 vs 0.0053 before, 0.0051 vs 0.0059
+   now — the sign flipped and both gaps are far too small for a local analysis at one operating
+   point to resolve. The defensible statement is that **I_Kr is the best-identified conductance in
+   both sexes, by a wide margin, with no resolvable sex difference.**
+
+**New finding from the same correction: the sex difference Peirlinck encode in I_pCa is nearly
+invisible to an action potential.** I_pCa is the second-worst-identified parameter in the whole set
+(0.274 men, 0.360 women) and is almost purely sensitivity-limited — 0.118/0.142 even with every
+other parameter known exactly. Yet it carries the largest sex × layer factor in their table (up to
+3.17×). So most of the *observable* sex difference in the action potential must come from the other
+currents, not from the one that carries the biggest factor. That is worth reporting in its own right.
 
 **5. Tissue coupling suppresses the female LQT2 mid-wall failure.** An isolated female mid cell with
 I_Kr halved fails to repolarise on every other beat (2:1, CVODES). In the coupled strand, it does not:

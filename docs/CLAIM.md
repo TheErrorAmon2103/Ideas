@@ -34,22 +34,37 @@ And the specific sub-claims:
 2. **Therefore some reported sex differences in channel estimates may be partly artefacts of
    measurement**, because an estimator that is sharper in one sex will produce systematically
    different distributions even from identical underlying biology.
-3. **The ordering is predictable from the physiology.** Women's longer action potentials give slow
-   currents and calcium handling more time to shape the plateau; men's more prominent epicardial
-   notch exposes I_to.
+3. **The ordering is predictable from the physiology.** *Partly falsified by my own corrected
+   model on 5 Dec 2026, and recorded here rather than rewritten.* The first half stands: women's
+   longer action potentials do give slow currents (I_Ks) and calcium handling better joint
+   precision. **The second half — "men's more prominent epicardial notch exposes I_to" — is wrong.**
+   After correcting a conductance-table error (Peirlinck's I_pCa row had been applied to I_CaL),
+   I_to is better identified in **women** (0.0282) than men (0.0376). The direction reversed.
+   What replaces it: the female advantage in calcium release is a **decoupling** effect, not a
+   sensitivity one — the female AP sees J_rel *less* well in isolation (0.0349 vs 0.0250) and better
+   jointly (0.137 vs 0.383), because it is far less confounded with I_NaL and I_Ks.
 
 ## Evidence as of this date (single-cell level; see README findings 1–5)
 
-From perfect three-layer action potentials with 1 mV noise, all 12 conductances are locally
-identifiable in both sexes, but **with sex-dependent precision**:
+From three-layer action potentials sampled at 500 Hz with 1 mV noise, all 13 conductances are
+locally identifiable in both sexes, but **with sex-dependent precision**. Two caveats stated up
+front: this is an upper bound under a generous and *independent*-noise assumption, and the worst
+parameter triples ({I_NaL, I_Ks, J_up} at γ = 12.3 in men, {I_NaL, I_Ks, J_rel} at γ = 13.1 in
+women) now fall inside the γ > 10–15 band Brun 2001 calls practically non-identifiable.
 
 | Cramér-Rao SD of log(conductance) | Men | Women |
 |---|---|---|
-| Condition number of sensitivity matrix | 476 | 228 |
-| I_Ks | 0.11 | **0.06** |
-| Jrel (Ca release) | 0.23 | **0.07** |
-| I_to | **0.018** | 0.041 |
-| I_Kr (best in both) | 0.006 | 0.005 |
+| Condition number of sensitivity matrix | 1009 | **612** |
+| I_Ks | 0.158 | **0.108** |
+| J_rel (Ca release) | 0.383 | **0.137** |
+| CMDN (Ca buffering) | 0.542 | **0.151** |
+| I_to | 0.0376 | **0.0282** |
+| I_Kr (best in both, no resolvable sex difference) | 0.0051 | 0.0059 |
+
+*Superseded values: an earlier version of this document reported 476/228, I_Ks 0.11/0.06,
+J_rel 0.23/0.07 and I_to 0.018/0.041 from a 12-parameter run in which Peirlinck's I_pCa scaling had
+been wrongly applied to I_CaL. Those numbers are withdrawn. The sex direction survived for the
+condition number, I_Ks, J_rel and CMDN; it reversed for I_to and became unresolvable for I_Kr.*
 
 ## Pre-registered predictions (stated before the work is done)
 
