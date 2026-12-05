@@ -24,8 +24,8 @@ The scale below is used for every verdict in this report. It scores *the claim a
 
 ### Primary-source verification, 5 Dec 2026
 
-The four papers that could most damage A1 or A1b have now been read in full text rather than
-summarised. All four confirm the claims. One wording in the README overstates a result and is
+The five papers that could most damage A1 or A1b have now been read in full text rather than
+summarised. All five confirm the claims. One wording in the README overstates a result and is
 corrected below (Jaeger), and one new paper to read was surfaced in the process
 (Solis-Lemus et al. 2026).
 
@@ -102,7 +102,53 @@ corrected below (Jaeger), and one new paper to read was surfaced in the process
   (46→25 by sensitivity, 25→14 by collinearity, 14→9/10 by unidentifiability surviving the
   collinearity screen). The FIM stage is free, because it reuses the Sobol model evaluations.
 
-**New paper surfaced by this read, not yet checked: Solís-Lemus et al. 2026**, *"Assessing the
+**Solís-Lemus et al. 2026 (PLOS Comput Biol 22(6):e1014325, open access) — full PDF searched. Not a competitor. A resource.**
+
+Checked directly rather than relying on Lakshmikanthan's second-hand account, which was accurate.
+- **Zero occurrences of: identifiability, Fisher, Cramér-Rao, collinearity, profile likelihood,
+  singular value, condition number, inverse problem, ill-posed.** No sensitivity analysis of their
+  own either (the only "sensitivity/GSA" hits are one bibliography entry for Strocchi 2023 and the
+  unrelated use of "surrogate" for total activation time).
+- **Zero ion-channel content.** No conductance, no APD, no repolarisation, no O'Hara, no ten
+  Tusscher, no I_Kr. The single "action potential" mention is a passing remark that drug studies use
+  "a generic action potential model". Their *electrophysiology* means **activation and conduction
+  only** — they compute ventricular total activation time (TAT) and use it as a surrogate for QRS
+  duration.
+- **No ECG and no torso.** "Since the simulations do not include a torso, the comparison cannot be
+  made directly with the QRS duration measured..." They validate TAT against recorded ECG QRS
+  duration where available (r = 0.649, p < 0.005, n = 33 of 50) but produce no simulated ECG.
+
+*Verdict.* They occupy the **depolarisation and anatomy** half of "sex matters in cardiac
+simulation"; this project occupies the **repolarisation and ion-channel** half. The two do not
+overlap at any point. **A1 and A1b are both unaffected.**
+
+*Why this paper is worth more to the project than it costs.*
+
+1. **A public sex-balanced 50-heart cohort, free, with an explicit invitation to reuse.**
+   Zenodo **doi:10.5281/zenodo.17048090**, code included. Fifty patient-specific four-chamber
+   models from clinical CT, sex-balanced, 26 controls and 24 heart failure, mean 2.6 × 10⁶ elements
+   per mesh. FDA co-author (Pathmanathan), and stated purpose: "the sex-balanced 50 patient cohort
+   provided here, intended for re-use in variety of future device or drug ISCTs".
+   This is the obvious step after the 1D transmural strand: 1D strand → real 3D geometry → torso →
+   real ECG. Step 2 now exists, for free, already sex-balanced.
+   **Honest caveat:** 2.6 M elements with ORd is far beyond this project's current compute. The 1D
+   strand already costs ~20 min per beat. A four-chamber ORd run needs a GPU cluster. This is a
+   2027 asset, not a January one, and it is part of what makes the simulation-speed task worth doing.
+2. **The related-work paragraph is now complete and every piece of it is verified from full text.**
+   Solís-Lemus: sex-specific anatomy → conduction, no ion channels, no identifiability.
+   Lakshmikanthan: sex-split identifiability, haemodynamic parameters, no ion channels.
+   Nishikimi: ECG → conductance decoding, no sex, no identifiability.
+   Jæger: conductance identifiability, single cell, no sex, no ECG.
+   **Sex-specific ion-channel identifiability from an ECG sits in the gap between all four.**
+3. **A calibration-gap sentence from an FDA-co-authored paper**, one step from identifiability:
+   *"real-world patient-specific predictions would require calibration of tissue properties
+   (contractility, stiffness, conduction velocity) to observed clinical metrics."*
+4. **Nearest existing work on the mechanics side of prediction 4.** They do report sex differences
+   in mechanics (LV volume change significantly larger in males, used as a stiffness surrogate), but
+   with no calcium-handling parameters and no identifiability analysis. Prediction 4 stays
+   unoccupied; this is the paper to cite as the closest mechanical precedent.
+
+**Superseded note (now checked, see above): Solís-Lemus et al. 2026**, *"Assessing the
 importance of sex and disease-specific anatomy in electrophysiology and mechanical simulations with
 a newly developed public virtual cohort of four-chamber heart models"*, PLOS Comput Biol
 22(6):e1014325, doi:10.1371/journal.pcbi.1014325. Sex-balanced, four-chamber,
