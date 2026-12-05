@@ -110,7 +110,10 @@ The ORd CellML file is downloaded on first use from the
 >
 > - **Recomputed under the corrected table:** findings **1**, **3**, **3b**, **3c**, **4**, **4b**,
 >   **4c**, **5**. The strand and multi-beat re-runs completed on 5 Dec.
-> - **Robust regardless** (a numerical result, not a physiological one): finding **2**.
+> - **Verified post-correction** by the slow regression guard
+>   (`test_propagated_mid_cell_matches_single_cell_apd`, 8/8 tests pass, 7m23s): finding **2**.
+>   It is a solver-convergence result, so the conductance table should not matter — and now
+>   that has been checked rather than assumed.
 > - **Not re-run:** only the grid-spacing test inside finding 3, flagged there.
 >
 > Findings 3 and 5 both survived the correction, and the re-run made 3 stronger: see the
