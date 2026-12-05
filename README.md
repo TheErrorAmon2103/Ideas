@@ -211,8 +211,9 @@ produces a real T wave. This is recorded as something to test once a geometric f
 exists, not as a result.
 
 **4. Cell-level identifiability: the upper bound.** Under full-waveform observation of all three
-wall layers at 1 mV noise, all 13 conductances are locally identifiable in both sexes, with
-precision spanning a 48-fold range. An ECG is a lossy projection of these APs, so this bounds what
+wall layers at 1 mV noise, all 13 conductances are locally identifiable in both sexes, but with
+wildly uneven precision: the best-determined and worst-determined parameter differ 106-fold in
+men (I_Kr 0.0051 vs calmodulin 0.5424) and 61-fold in women (I_Kr 0.0059 vs I_pCa 0.3603). An ECG is a lossy projection of these APs, so this bounds what
 any ECG-based method could achieve with this model.
 
 **This is a statement about one observation model and is meaningless without it.** The features are
