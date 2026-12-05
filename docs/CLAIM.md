@@ -108,6 +108,38 @@ Prediction 3 is the falsifiable clinical test. If inferred G_Kr does not track d
 - **Assistance:** simulations and prior-art searching were carried out with AI assistance; the
   research question, direction and claims are mine. Full prior-art report in `prior-art-report.md`.
 
+## How to describe this without overclaiming
+
+Getting this wrong is the fastest way to lose credibility with anyone who knows the field, because
+the inverse problem of electrocardiography is roughly 170 years old (Helmholtz 1853 established that
+surface potentials do not uniquely determine internal sources) and ECG imaging is an entire subfield.
+
+**Never say:**
+- *"Working backwards from an ECG to ion channels is my idea."* It is published — Nishikimi et al.
+  2026 trained a 1D-CNN on 30,720 synthetic 12-lead ECGs and recovered 15 parameters (I_Kr MAE 0.06,
+  I_Ks 0.14, I_to 0.40, SERCA 0.98). Several other groups are in this space: Qian et al. built 3,461
+  cardiac digital twins; Camps, Holmes et al. (CinC 2025) put a **sex-specific** ToR-ORd forward
+  model inside an SMC-ABC inverse.
+- *"The identifiability method has only been used on blood parameters."* Lakshmikanthan 2026 is the
+  sex-split-on-haemodynamics paper, but **Jæger, Wall & Tveito 2019 did conductance identifiability
+  in cardiac cells** (single cell, no sex, no ECG). Those are two separate caps on two separate
+  claims.
+- *"Nobody has combined sex with the inverse."* Camps/Holmes did, for conduction speeds and APD
+  gradients in three subjects. What nobody has done is ask about **identifiability**.
+
+**Always say, in this order** — cite the inversion first, then state what you add:
+
+> People are already working backwards from an ECG to ion-channel conductances. I am asking the
+> question that comes before that: whether a given conductance is recoverable **in principle**, or
+> whether two conductances are confounded such that no decoder could separate them — and whether
+> the answer differs between women and men.
+
+The claim is **sex-split identifiability of ventricular ion-channel conductances**, not ECG
+inversion. It is stronger ground for three reasons: the inverse space is crowded and this one is
+empty; identifiability is logically prior, so it answers the question Nishikimi's own authors list
+as a limitation rather than competing with their result; and it is achievable without a compute
+cluster, which the inverse is not.
+
 ## Priority steps taken
 
 - [ ] This document committed to a dated repository
