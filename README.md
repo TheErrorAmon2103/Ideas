@@ -42,6 +42,7 @@ run_strand.py               strand pseudo-ECGs for men and women x control / LQT
 run_identifiability.py      the same analysis on the strand's ST-T waveform (not yet trustworthy, see below)
 run_multibeat.py            several consecutive tissue beats, to test whether single-cell beat-to-beat failures survive coupling
 analyse_loss.py             splits each Cramer-Rao bound into insensitivity vs confounding (no simulation)
+analyse_lqt.py              pairwise identifiability of the LQT1/2/3 subtype currents (no simulation)
 tests/                      regression guards; pytest tests/ --runslow catches the dt calcium blow-up
 results/                    small committed outputs
 docs/                       see the index below
@@ -56,6 +57,7 @@ docs/                       see the index below
 | [`methods-to-state.md`](docs/methods-to-state.md) | Every observation choice that is part of the result (sampling interval, window, sample count, noise model, perturbation size), which claim needs which citation, and the two limitations to state before a reviewer finds them. |
 | [`how-to-improve-identifiability.md`](docs/how-to-improve-identifiability.md) | How to raise identifiability (and what will not work), split by whether a parameter is confounding-limited or sensitivity-limited; and why closing the gap to real recordings makes every bound *larger*. |
 | [`sex-differences-landscape.md`](docs/sex-differences-landscape.md) | Sex differences across cardiac, neurological and muscular channelopathies, with confidence markers and the binding constraint on which organs have sex-specific models at all. |
+| [`clinical-relevance.md`](docs/clinical-relevance.md) | Five routes from "which conductances are recoverable" to "this matters for a patient", ranked by return per unit effort. The strongest is **LQT subtype discrimination**: I_Ks and I_NaL are far more confounded with each other (γ 7.5 male, 9.3 female) than either is with I_Kr, so LQT2 should be readable while separating LQT1 from LQT3 is structurally hard — and LQT1 and LQT3 are managed differently. |
 | [`summary-for-mentor.md`](docs/summary-for-mentor.md) · [PDF](docs/summary-for-mentor.pdf) | Two sides, for showing a potential supervisor or collaborator who knows physiology but not simulation. The question in plain language, the clinical motivation, what was done, the numbers, **what is explicitly not being claimed**, and three specific things to check. |
 | [`reading-queue.md`](docs/reading-queue.md) | What is still unread and why, in priority order. Peirlinck 2021 is a **correctness** check, not a novelty one, and is the only remaining item that can make the work wrong rather than merely incomplete. |
 | [`HANDOFF.md`](docs/HANDOFF.md) | Enough context to continue this project with any AI or collaborator. |
