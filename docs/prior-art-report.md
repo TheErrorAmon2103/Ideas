@@ -24,8 +24,9 @@ The scale below is used for every verdict in this report. It scores *the claim a
 
 ### Primary-source verification, 5 Dec 2026
 
-Two of the three papers that could most damage A1 have now been read in full text rather than
-summarised. Both confirm the claim.
+The three papers that could most damage A1 have now been read in full text rather than
+summarised. All three confirm the claim. One new paper to read was surfaced in the process
+(Solis-Lemus et al. 2026, below).
 
 **Nishikimi et al. 2026 (PLOS Digit Health 5(8):e0001624) — full PDF searched.**
 - Zero occurrences of: identifiability, unique/non-unique, ill-posed, confound, degeneracy.
@@ -63,8 +64,52 @@ summarised. Both confirm the claim.
   concentration-QTc against 24 h clinical ECG data including dofetilide. Different test (simulated
   vs clinical QTc, not inferred conductances), but the ground is partly occupied.
 
-Still unread, and still able to move A1: **Lakshmikanthan et al. 2026** (bioRxiv, the sex-split
-identifiability precedent in haemodynamics) and **Jæger, Wall & Tveito 2019** (the method precedent —
+**Lakshmikanthan et al. 2026 (bioRxiv doi:10.64898/2026.09.17.752488) — full PDF searched. Confirms A1 at 4, does not reduce it.**
+- The research note was right and an earlier grep of this PDF was wrong (the search pattern used a
+  fixed-width context window, which misses terms that straddle line breaks in a two-column layout).
+  The three-stage pipeline is exactly as described: Sobol global sensitivity (SALib, Saltelli
+  sampling) → **Fisher Information Matrix** collinearity screening (F = JᵀWJ, W = diag(1/σᵢ²),
+  Jacobian by finite differences reusing the Sobol evaluations, pairs with |C_ij| ≥ 0.8 called
+  collinear) → **profile likelihood** (threshold log PL(θⱼ) ≥ log PL(θ̂ⱼ) − ½Δ_α, Δ_0.05 = 3.84)
+  → Bayesian calibration with uniform priors.
+- Run **separately for each sex**: 46 parameters → 25 (sensitivity) → 14 (FIM) → **10 in females,
+  9 in males**. The Sobol and FIM stages selected the same parameters in both sexes because priors
+  and output choices were identical; the split happened at the profile-likelihood stage, which is
+  data-dependent. One parameter (A_m,ref,sw) was unidentifiable in males but identifiable in females.
+- **So the design principle — "identifiability itself can differ between the sexes" — is already
+  demonstrated in cardiac modelling, just not for ion channels.** That is why A1 is 4 and not 5.
+  Their parameters are geometric and haemodynamic: reference wall areas, atrial and ventricular
+  active stress, stressed blood volume, systemic resistance.
+- **No ion-channel or membrane-electrophysiology content.** The only four incidental hits in the
+  whole paper: ECG used solely to obtain heart rate; a bibliography entry; and "the contractility
+  c_W is a lumped variable representing the intracellular calcium transient" — calcium appears as a
+  single lumped scalar, not a current.
+- **They do not flag the ion-channel extension as future work anywhere.** The adjacent cell is
+  unoccupied and unclaimed.
+- **The most useful sentences in the paper for this project** — an independent group stating the gap:
+  - *"Sex-specific parameterization of reduced-order cardiovascular models is lacking."*
+  - On Solís-Lemus et al.: *"the first study employing a sex-balanced cohort with a four-chamber
+    electromechanical high-fidelity model in both healthy and diseased participants, **but it did
+    not include sensitivity or identifiability analyses**."*
+  - Conclusion: *"To our knowledge, this is the first reduced-order cardiovascular model to combine
+    these elements, addressing the dual gap of sex imbalance and insufficient pre-calibration rigor
+    in the existing literature."*
+  That is the citation that does the work: the framing "the ion-channel counterpart of
+  Lakshmikanthan's sex-separated identifiability design" is now supported by their own words, and
+  the gap is asserted by someone other than us.
+- Methodological lesson worth copying: all three stages were needed — no single analysis sufficed
+  (46→25 by sensitivity, 25→14 by collinearity, 14→9/10 by unidentifiability surviving the
+  collinearity screen). The FIM stage is free, because it reuses the Sobol model evaluations.
+
+**New paper surfaced by this read, not yet checked: Solís-Lemus et al. 2026**, *"Assessing the
+importance of sex and disease-specific anatomy in electrophysiology and mechanical simulations with
+a newly developed public virtual cohort of four-chamber heart models"*, PLOS Comput Biol
+22(6):e1014325, doi:10.1371/journal.pcbi.1014325. Sex-balanced, four-chamber,
+**electrophysiology** — the closest thing yet to this project's forward model. Lakshmikanthan state
+it contains no sensitivity or identifiability analysis, which if true leaves A1 intact, but that is
+second-hand and must be checked directly. Open access. **Read this next.**
+
+Still unread, and still able to move A1b: **Jæger, Wall & Tveito 2019** (the method precedent —
 check whether it stays at single-cell level, which would leave A1b clean).
 
 ### Score revision, 5 Dec 2026
