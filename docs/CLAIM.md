@@ -61,6 +61,24 @@ identifiable in both sexes, but **with sex-dependent precision**:
    conductances stay approximately flat, with placebo as negative control — and the confidence
    interval on inferred G_Kr will be **narrower in women** than in men.
 
+4. **The electrical and mechanical signals are complementary, not redundant, and the gap is
+   calcium.** The two worst-identified parameters in this project's own results are the two that
+   carry no transmembrane charge: J_rel (SR release, male CR-SD 0.227 / female 0.066) and CMDN
+   (calcium buffering, 0.263 / 0.137). Every well-identified parameter is a current. An action
+   potential can only see calcium to the extent that calcium moves charge across the membrane, so
+   intracellular calcium *handling* is close to invisible to voltage. Contraction, by contrast, is
+   driven by the cytosolic calcium transient directly. I predict that **J_rel and CMDN are more
+   identifiable from a mechanical observable (wall strain, pressure-volume) than from an ECG, that
+   the ordering is therefore roughly inverted between the two observations, and that a joint
+   electromechanical observation identifies both sets where neither observation alone does.**
+   Lakshmikanthan et al. 2026 is the hinge: their reduced-order model represents the entire calcium
+   transient as a single lumped contractility scalar c_W, and asks only whether c_W is recoverable
+   from haemodynamic data. The map (I_CaL, J_rel, J_up, I_NaCa, CMDN) -> c_W is therefore the
+   missing link, and whether it is invertible has not been asked.
+   *Status: untested. Prior art NOT yet searched — this must be checked before the claim is made
+   anywhere public. Requires a mechanical model this project does not have. Recorded here for date
+   only; deliberately excluded from the December 2026 abstract.*
+
 Prediction 3 is the falsifiable clinical test. If inferred G_Kr does not track dose, the approach fails.
 
 ## What is mine and what is not
