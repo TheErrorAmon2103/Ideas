@@ -17,10 +17,10 @@ I_Kr block).
 
 | Step | State |
 |---|---|
-| Sex × layer forward model (single cell) | ✅ O'Hara-Rudy 2011 + Peirlinck 2021 sex × (endo/mid/epi) scaling |
+| Sex × layer forward model (single cell) | ✅ O'Hara-Rudy 2011 + Peirlinck 2021 sex × (endo/mid/epi) scaling, table verified against the paper 5 Dec |
 | Transmural strand + pseudo-ECG | ✅ runs; numerical pitfall found and fixed (below) |
-| Cell-level identifiability (upper bound) | ✅ first results below |
-| Strand pseudo-ECG, sex × LQT1/2/3 | ✅ single beat each; LQT2 also over 4 beats (finding 5) |
+| Cell-level identifiability (upper bound) | ✅ 13 parameters, recomputed 5 Dec under the corrected table |
+| Strand pseudo-ECG, sex × LQT1/2/3 | ⚠️ ran, but **predates the 5 Dec I_pCa fix** — needs re-running (findings 3, 5) |
 | ECG-level identifiability | ⬜ needs a forward model with apex-base geometry (see findings) |
 | Population sampling + inverse network | ⬜ |
 | Validation on ECGRDVQ (dofetilide vs placebo) | ⬜ |
@@ -104,14 +104,32 @@ The ORd CellML file is downloaded on first use from the
 
 ## Findings so far
 
+> **State as of 5 December 2026.** A conductance-table error was found and fixed on 5 Dec (finding
+> 4d): Peirlinck's I_pCa scaling row had been applied to the L-type calcium current. Every number
+> changed.
+>
+> - **Current, recomputed under the corrected table:** findings **1**, **4**, **4b**, **4c**.
+> - **Robust regardless** (a numerical result, not a physiological one): finding **2**.
+> - **Pending re-run, provisional:** findings **3** and **5** — both rest on strand simulations made
+>   before the fix. Re-running them needs ~20 min of compute per beat and does not block the
+>   December abstract, which rests on finding 4.
+>
+> Three earlier claims were withdrawn outright; they are listed in **4d** rather than deleted.
+
+
 **1. Female cells repolarise later in every layer** (1 Hz pacing, steady state):
 
 | APD90 (ms) | Endo | Mid | Epi |
 |---|---|---|---|
-| Male | 233 | 302 | 231 |
-| Female | 310 | 370 | 288 |
+| Male | 245.9 | 287.1 | 236.6 |
+| Female | 302.3 | 342.8 | 280.9 |
 
-The direction and size agree with Yang & Clancy 2012 (male endo 264 ms, female 312–335 ms).
+Women longer by 56.4, 55.7 and 44.3 ms respectively. Against Yang & Clancy 2012 (male endo 264 ms,
+female 312–335 ms): the male figure agrees well (245.9 vs 264), the female is about 10 ms below
+their range (302.3 vs 312–335). Stated plainly rather than rounded towards agreement.
+
+*These are the corrected values. Before the I_pCa fix of 5 Dec 2026 (see 4d) this table read
+233/302/231 and 310/370/288, overstating the sex gap by 20–25%.*
 
 ![Action potentials](results/action_potentials_control.png)
 
@@ -121,12 +139,20 @@ their *neighbours* rather than by the stimulus show runaway subspace calcium (> 
 cells then never repolarise. This looks like an arrhythmia but is purely numerical. It
 reproduces in two independent solvers (`SimulationOpenCL`, `Simulation1d`). Pacing every cell
 hides it, and at dt = 0.001 ms a propagated mid cell matches the single-cell CVODES APD90 exactly
-(319 ms). Anyone simulating sex-specific mid-myocardial cells in tissue should check this before
+(319 ms under the pre-correction table; the *agreement* between the two solvers is the point here,
+and it is a convergence result that does not depend on which conductance table is used). Anyone simulating sex-specific mid-myocardial cells in tissue should check this before
 interpreting "repolarisation failure".
 
-**3. The male strand has almost no transmural repolarisation gradient.** In tissue, coupling pulls
-the three layers' APDs together (male endo/mid/epi 266/265/245 ms). Male epi and endo cells also
-have almost the same APD in Peirlinck's table (231 vs 233 ms). Together, this leaves a
+**3. The male strand has almost no transmural repolarisation gradient.**
+> ⚠️ **Pending re-run.** The tissue numbers in this finding come from strand simulations made
+> *before* the I_pCa correction of 5 Dec 2026, so they rest on a forward model now known to be
+> wrong. The single-cell figures have been updated; the tissue figures (266/265/245 ms, the ~21 ms
+> dispersion, the T-wave shape and the spacing test) have **not** been recomputed. The male
+> epi–endo gap widened from 2 ms to 9.3 ms under the correction, so the "almost no gradient" claim
+> is weaker than stated and must be re-checked. Treat everything below as provisional.
+
+In tissue, coupling pulls the three layers' APDs together (male endo/mid/epi 266/265/245 ms). Male epi and endo cells also
+have similar APDs in Peirlinck's table (epi 236.6 vs endo 245.9 ms). Together, this leaves a
 transmural dispersion of only ~21 ms, with the epicardium repolarising *after* the endocardium.
 The male pseudo-ECG T wave is therefore tiny and biphasic. Peirlinck's upright T waves come from
 whole-heart geometry (apex-base and chamber differences), which a 1D strand lacks. A
@@ -135,7 +161,7 @@ ECG-level identifiability on a 1D strand would be fragile. That analysis waits f
 with apex-base heterogeneity (e.g. reaction-Eikonal on a ventricular mesh with lead fields).
 
 **4. Cell-level identifiability: the upper bound.** Under full-waveform observation of all three
-wall layers at 1 mV noise, all 12 conductances are locally identifiable in both sexes, with
+wall layers at 1 mV noise, all 13 conductances are locally identifiable in both sexes, with
 precision spanning a 48-fold range. An ECG is a lossy projection of these APs, so this bounds what
 any ECG-based method could achieve with this model.
 
@@ -240,7 +266,11 @@ other parameter known exactly. Yet it carries the largest sex × layer factor in
 3.17×). So most of the *observable* sex difference in the action potential must come from the other
 currents, not from the one that carries the biggest factor. That is worth reporting in its own right.
 
-**5. Tissue coupling suppresses the female LQT2 mid-wall failure.** An isolated female mid cell with
+**5. Tissue coupling suppresses the female LQT2 mid-wall failure.**
+> ⚠️ **Pending re-run**, same reason as finding 3: these strand and multi-beat results predate the
+> I_pCa correction of 5 Dec 2026. Provisional until recomputed.
+
+An isolated female mid cell with
 I_Kr halved fails to repolarise on every other beat (2:1, CVODES). In the coupled strand, it does not:
 after the first beat, every cell in both sexes repolarises on every beat (4 beats at 1 Hz, dt 0.001 ms).
 
