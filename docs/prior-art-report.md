@@ -22,6 +22,32 @@ The scale below is used for every verdict in this report. It scores *the claim a
 | **A2** AI that decodes ECGs into channel conductances, trained on male-only, female-only and pooled models and tested across sexes | **3** | ECG→conductance networks, sex-specific heart models and cross-sex transfer tests all exist separately; nobody has combined them | [Nishikimi et al. 2026, PLOS Digit Health 5(8):e0001624](https://doi.org/10.1371/journal.pdig.0001624) (sex-blind); [Fogli Iseppe et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8316283/) (transfer design, not ECG); [Qian et al. 2025](https://doi.org/10.1038/s44161-025-00650-0) (pooled estimator already finds lower I_Kr+I_Ks in women) |
 | **B** Project 05: Poincaré-image features combined with a 1D ResNet for arrhythmia classification (the student's backlog idea; the per-beat image design and inter-patient evaluation were added during implementation) | **3** | Poincaré-image CNNs and image+waveform fusion exist; per-beat images fused with a waveform network under the inter-patient split were not found. The measured gain is within the noise | [García-Isla, Mainardi & Corino, CinC 2021](https://re.public.polimi.it/retrieve/e0c31c12-af02-4599-e053-1705fe0aef77/Lupe_CinC_2021.pdf) (segment-level images, no waveform branch) |
 
+### Score revision, 5 Dec 2026
+
+No new searching was done; these reflect what was already in the research notes plus one
+simulation result. **A1 is unchanged because no new evidence arrived, not because it was
+re-confirmed** — the manual Google Scholar checklist below is still unrun and remains the thing
+most likely to move these numbers.
+
+- **A1b (new, 4/5): ECG-level identifiability of individual conductances has never been computed,
+  with or without sex.** The research notes state that no work computes a Fisher matrix or SVD for
+  individual ventricular conductances from a (pseudo-)ECG. Every ECG-to-model pipeline (Camps 2025,
+  Malik 2026, Qian 2025) reduces to APD gradients or low-dimensional repolarisation parameters
+  instead — working around the ill-posedness rather than measuring it. This is a **second,
+  independent claim**: it survives even if the sex angle is scooped, and finding 4 is already its
+  upper-bound half.
+- **A1 (4/5, hardened):** Nishikimi et al. 2026 verified as having no sex variable (anatomy enters
+  only as an LV sphericity index), no real-ECG validation and no identifiability analysis — the last
+  two stated by its own authors as limitations. Its reported errors also spread 16-fold across
+  channels (I_Kr 0.06 → SERCA 0.98), reported as accuracy, never asked about. That is this project's
+  question sitting unremarked in someone else's results table.
+- **A5 (2/5, weakened):** the female LQT2 2:1 repolarisation failure does **not** survive electrotonic
+  coupling in a 1D strand (4 beats, both sexes, every cell repolarises after the first). Now a
+  single-cell-only observation, and a caveat rather than a finding.
+- **Unscored candidate — skeletal muscle / EMG identifiability.** Forward fibre models exist
+  (Cannon); no inverse or identifiability work found. See `sex-differences-landscape.md`. Needs a
+  manual search before it counts as anything.
+
 ### Added during the work: Claude's proposals and simulation by-products
 
 | Item | Origin | Score | One-line reason | Closest prior paper |
