@@ -6,6 +6,7 @@
 > registration or preprint carrying the same text).
 
 **Author:** [name]
+**ORCID:** [0000-0000-0000-0000]
 **Affiliation:** [college], first-year MBBS
 **Date of first written statement:** 4 December 2026
 **Repository history begins:** see `git log` — first simulation commits November 2026
