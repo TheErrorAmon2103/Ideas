@@ -143,22 +143,70 @@ hides it, and at dt = 0.001 ms a propagated mid cell matches the single-cell CVO
 and it is a convergence result that does not depend on which conductance table is used). Anyone simulating sex-specific mid-myocardial cells in tissue should check this before
 interpreting "repolarisation failure".
 
-**3. The male strand has almost no transmural repolarisation gradient.**
-> ⚠️ **Pending re-run.** The tissue numbers in this finding come from strand simulations made
-> *before* the I_pCa correction of 5 Dec 2026, so they rest on a forward model now known to be
-> wrong. The single-cell figures have been updated; the tissue figures (266/265/245 ms, the ~21 ms
-> dispersion, the T-wave shape and the spacing test) have **not** been recomputed. The male
-> epi–endo gap widened from 2 ms to 9.3 ms under the correction, so the "almost no gradient" claim
-> is weaker than stated and must be re-checked. Treat everything below as provisional.
+**3. The male strand has almost no transmural repolarisation gradient — and coupling, not the
+conductance table, is why.** *Re-run on 5 Dec 2026 under the corrected table; the finding survives,
+and for a better reason than it was first stated.*
 
-In tissue, coupling pulls the three layers' APDs together (male endo/mid/epi 266/265/245 ms). Male epi and endo cells also
-have similar APDs in Peirlinck's table (epi 236.6 vs endo 245.9 ms). Together, this leaves a
-transmural dispersion of only ~21 ms, with the epicardium repolarising *after* the endocardium.
-The male pseudo-ECG T wave is therefore tiny and biphasic. Peirlinck's upright T waves come from
-whole-heart geometry (apex-base and chamber differences), which a 1D strand lacks. A
-spacing test (0.02 vs 0.01 cm) changed this small T wave substantially (correlation 0.85), so
-ECG-level identifiability on a 1D strand would be fragile. That analysis waits for a forward model
-with apex-base heterogeneity (e.g. reaction-Eikonal on a ventricular mesh with lead fields).
+In tissue, electrotonic coupling pulls the three layers' APD90s together:
+
+| APD90 in the strand (ms) | Endo | Mid | Epi | Transmural dispersion |
+|---|---|---|---|---|
+| Male | 263.2 | 261.7 | 244.7 | **20 ms** |
+| Female | 315.2 | 311.8 | 291.7 | **18 ms** |
+
+The correction tested this claim rather than merely changing it. In *isolated* cells the male
+epi–endo gap widened more than fourfold under the corrected table (2 ms → 9.3 ms). Yet the
+dispersion *in tissue* barely moved: 21 ms before, 20 ms after. The intrinsic gradient changed a
+lot and the tissue gradient did not, which is direct evidence that coupling — not the sex × layer
+scaling — sets transmural dispersion in a 1D strand. The original claim was asserted; this version
+is demonstrated.
+
+The male pseudo-ECG T wave is therefore still tiny and negative (amplitude −0.0019 mV, area
+−0.083). Peirlinck's upright T waves come from whole-heart geometry (apex-base and chamber
+differences), which a 1D strand lacks.
+
+An internal check passed: conduction velocity came out 37.4 cm/s in men and 30.3 cm/s in women, a
+ratio of 1.237, against √(0.00108/0.00072) = 1.225 predicted from the sex-specific diffusivities
+alone. The solver is reproducing the diffusion scaling it was given.
+
+> ⚠️ **One part of this finding has *not* been re-run:** the grid-spacing test (0.02 vs 0.01 cm,
+> correlation 0.85), which is what justifies calling the 1D T wave fragile. That conclusion still
+> stands on pre-correction data. It is a numerical-convergence result, so the table it used is
+> unlikely to matter, but it has not been redone.
+
+Because that T wave is fragile, ECG-level identifiability on a 1D strand would be unreliable, and
+that analysis waits for a forward model with apex-base heterogeneity (e.g. reaction-Eikonal on a
+ventricular mesh with lead fields).
+
+**3b. At the ECG level, the sex gap in QT is large and widens under I_Kr block.** The strand
+pseudo-ECG gives a QT interval, which — unlike a single cell's APD — is something you could
+actually measure in a patient:
+
+| QT (ms) | Male | Female | Gap |
+|---|---|---|---|
+| Control | 285 | 336 | **+51** |
+| LQT1 (I_Ks ↓) | 291 | 346 | +55 |
+| LQT2 (I_Kr ↓) | 395 | 463 | **+68** |
+| LQT3 (late I_Na ↑) | 320 | 375 | +55 |
+
+Two things to note. The control gap of 51 ms is larger than the ~20 ms sex difference typically
+quoted for human QTc, so the 1D strand overstates it — expected, since it has no geometry and no
+heart-rate correction, and worth stating before anyone else does. More interesting is that the gap
+*widens* specifically under I_Kr block (+68 ms), the condition in which women are clinically known
+to be at higher risk of torsades. That is the right direction, and it is an ECG-level observable
+rather than a cell-level one.
+
+**3c. An unexpected result, flagged as a hypothesis rather than a finding.** Transmural dispersion
+roughly *halves* under I_Kr block (male 20 → 10 ms, female 18 → 9 ms) even as QT lengthens by
+110 ms, and the simulated T wave changes sign between subtypes (T area: control −0.083, LQT1
+−0.065, LQT2 +0.026, LQT3 +0.063 in men). If that sign change held in a real torso it would be an
+ECG-visible discriminator between LQT subtypes, which is exactly what finding 4's identifiability
+analysis says is hard to get from an AP alone — see `docs/clinical-relevance.md`.
+
+**It should not be believed yet.** These T-wave amplitudes are 0.0003–0.0019 mV, the spacing test
+above shows the 1D T wave is unstable at this size, and a 1D strand has none of the geometry that
+produces a real T wave. This is recorded as something to test once a geometric forward model
+exists, not as a result.
 
 **4. Cell-level identifiability: the upper bound.** Under full-waveform observation of all three
 wall layers at 1 mV noise, all 13 conductances are locally identifiable in both sexes, with
