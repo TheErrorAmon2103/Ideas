@@ -41,9 +41,24 @@ run_cell_identifiability.py identifiability from the APs of all three layers (up
 run_strand.py               strand pseudo-ECGs for men and women x control / LQT1 / LQT2 / LQT3
 run_identifiability.py      the same analysis on the strand's ST-T waveform (not yet trustworthy, see below)
 run_multibeat.py            several consecutive tissue beats, to test whether single-cell beat-to-beat failures survive coupling
+analyse_loss.py             splits each Cramer-Rao bound into insensitivity vs confounding (no simulation)
+tests/                      regression guards; pytest tests/ --runslow catches the dt calcium blow-up
 results/                    small committed outputs
-docs/                       prior-art (novelty) report, research notes, and HANDOFF.md for continuing with any AI
+docs/                       see the index below
 ```
+
+### docs/
+
+| File | What it is |
+|---|---|
+| [`prior-art-report.md`](docs/prior-art-report.md) | The novelty report. Scores every claim, and since 5 Dec 2026 carries a **primary-source verification** section: Nishikimi, Sui, Lakshmikanthan, Jæger and Solís-Lemus each read in full text rather than summarised, with the search terms that returned zero. Read the verification section before writing any novelty sentence. |
+| [`CLAIM.md`](docs/CLAIM.md) | Dated priority record: the claim, the evidence, four pre-registered falsifiable predictions, and an explicit split of what is mine from what is cited prior art. |
+| [`methods-to-state.md`](docs/methods-to-state.md) | Every observation choice that is part of the result (sampling interval, window, sample count, noise model, perturbation size), which claim needs which citation, and the two limitations to state before a reviewer finds them. |
+| [`how-to-improve-identifiability.md`](docs/how-to-improve-identifiability.md) | How to raise identifiability (and what will not work), split by whether a parameter is confounding-limited or sensitivity-limited; and why closing the gap to real recordings makes every bound *larger*. |
+| [`sex-differences-landscape.md`](docs/sex-differences-landscape.md) | Sex differences across cardiac, neurological and muscular channelopathies, with confidence markers and the binding constraint on which organs have sex-specific models at all. |
+| [`HANDOFF.md`](docs/HANDOFF.md) | Enough context to continue this project with any AI or collaborator. |
+| [`trial-task-ecg-pipeline.md`](docs/trial-task-ecg-pipeline.md) · [`task-simulation-speed.md`](docs/task-simulation-speed.md) | Self-contained task specs for collaborators. No cardiac background needed. |
+| [`research-notes/`](docs/research-notes) | Raw notes from the prior-art sweeps. Superseded by the report where they disagree. |
 
 ## Install and run
 
@@ -115,10 +130,22 @@ spacing test (0.02 vs 0.01 cm) changed this small T wave substantially (correlat
 ECG-level identifiability on a 1D strand would be fragile. That analysis waits for a forward model
 with apex-base heterogeneity (e.g. reaction-Eikonal on a ventricular mesh with lead fields).
 
-**4. Cell-level identifiability: the upper bound.** If the action potentials of all three layers
-were recorded perfectly (1 mV noise), every one of the 12 conductances would be locally
-identifiable in both sexes. An ECG is a lossy projection of these APs, so this bounds what
-any ECG-based method could achieve with this model:
+**4. Cell-level identifiability: the upper bound.** Under full-waveform observation of all three
+wall layers at 1 mV noise, all 12 conductances are locally identifiable in both sexes, with
+precision spanning a 48-fold range. An ECG is a lossy projection of these APs, so this bounds what
+any ECG-based method could achieve with this model.
+
+**This is a statement about one observation model and is meaningless without it.** The features are
+V_m sampled every 2 ms (500 Hz) from 0–600 ms after the stimulus, 300 points per layer × 3 layers =
+900 samples, perturbed +10%, with additive Gaussian noise of 1 mV SD per sample *assumed
+independent*. Identifiability depends on the observation interval (Jæger et al. 2019), so the
+interval is part of the result. For contrast, Jæger observe five AP biomarkers of a single
+epicardial cell under ±50% perturbations and find most ORd currents **unidentifiable** — the
+orderings agree with ours (I_Kr best; I_Ks, I_NaL, I_Kb, I_NaK in the bottom half of both) but the
+verdicts differ because the information content differs by orders of magnitude. See
+[`docs/methods-to-state.md`](docs/methods-to-state.md). I_Na is excluded deliberately: the 2 ms grid
+cannot resolve the upstroke, and the ECG features exclude the QRS because conduction is not an
+inferred parameter.
 
 ![Cell-level identifiability](results/cell_identifiability.png)
 
@@ -134,11 +161,44 @@ any ECG-based method could achieve with this model:
 
 Values are Cramér-Rao bounds on the SD of log(conductance), estimated jointly with all other
 conductances, at the baseline of each sex. γ is the Brun 2001 collinearity index; > 10–15 means
-practically non-identifiable. Plausible reading: women's longer action potentials give slow
-currents (I_Ks) and calcium handling more time to shape the plateau, so these are easier to see,
-while men's more prominent epicardial notch makes I_to easier. Caveats: this is a *local*
-analysis at one point per sex, for one model and one table, and real recordings are not
-noise-free three-layer APs.
+practically non-identifiable. Caveats: this is a *local* analysis at one point per sex, for one
+model and one table, and real recordings are not noise-free three-layer APs.
+
+**4b. The loss has two different causes, and they need different fixes.** `analyse_loss.py` divides
+each bound by the bound that would hold if all other parameters were known exactly:
+
+| | alone (M) | joint (M) | loss | alone (F) | joint (F) | loss |
+|---|---|---|---|---|---|---|
+| I_NaL | 0.0050 | 0.0837 | 16.8× | 0.0060 | 0.0718 | 11.9× |
+| I_Ks | 0.0069 | 0.1105 | 15.9× | 0.0046 | 0.0621 | 13.5× |
+| I_NaCa | 0.0034 | 0.0426 | 12.7× | 0.0025 | 0.0316 | 12.4× |
+| I_Kb | 0.0051 | 0.0594 | 11.7× | 0.0065 | 0.0801 | 12.4× |
+| J_rel | 0.0270 | 0.2265 | **8.4×** | 0.0366 | 0.0662 | **1.8×** |
+| CMDN | **0.0824** | 0.2635 | 3.2× | **0.0314** | 0.1370 | 4.4× |
+
+- **Confounding-limited** (I_NaL, I_Ks, I_NaCa, I_Kb, I_CaL): alone these are among the best-seen
+  parameters in the model (0.002–0.007) and lose 10–17× to compensation by others. Addressable by
+  experimental design — varied pacing, multiple drug conditions, re-parameterisation.
+- **Sensitivity-limited** (CMDN above all, then J_rel, I_NaK, I_to): CMDN is 0.082 even with
+  everything else known. **No change to stimulus or sampling can fix this**, because CMDN and J_rel
+  carry no transmembrane charge — a voltage measurement is blind to them by construction.
+- **I_NaCa is the confounding hub**: it appears in 8 of the 15 worst collinear subsets in men and
+  12 of 15 in women.
+
+**4c. The female calcium-release advantage is decoupling, not sensitivity — correcting the earlier
+reading.** This README previously explained the sex differences as women's longer APs giving slow
+currents and calcium handling "more time to shape the plateau, so these are easier to see". For
+J_rel that is wrong. The female *alone* bound is slightly **worse** (0.0366 vs 0.0270): in isolation
+the female AP sees calcium release marginally *less* well. The entire 3.4× advantage comes from the
+loss factor falling from 8.4× to 1.8× — in women J_rel is nearly decoupled from the other
+parameters, while in men it is tangled with I_NaL and I_Ks (the worst male triple, γ = 9.7).
+
+*Hypothesis, untested:* the longer female AP separates the two processes in time, so calcium release
+finishes before the late repolarising currents act, whereas the shorter male AP makes them
+simultaneous and therefore confounded. **Test:** lengthen the male AP artificially (reduce G_Kr, or
+pace slower) and see whether male J_rel decoupling approaches the female value. If it does, the sex
+difference in identifiability is a consequence of action potential duration rather than of the
+conductance table. See [`docs/how-to-improve-identifiability.md`](docs/how-to-improve-identifiability.md).
 
 **5. Tissue coupling suppresses the female LQT2 mid-wall failure.** An isolated female mid cell with
 I_Kr halved fails to repolarise on every other beat (2:1, CVODES). In the coupled strand, it does not:
