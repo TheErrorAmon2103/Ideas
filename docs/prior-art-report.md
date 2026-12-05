@@ -24,9 +24,10 @@ The scale below is used for every verdict in this report. It scores *the claim a
 
 ### Primary-source verification, 5 Dec 2026
 
-The three papers that could most damage A1 have now been read in full text rather than
-summarised. All three confirm the claim. One new paper to read was surfaced in the process
-(Solis-Lemus et al. 2026, below).
+The four papers that could most damage A1 or A1b have now been read in full text rather than
+summarised. All four confirm the claims. One wording in the README overstates a result and is
+corrected below (Jaeger), and one new paper to read was surfaced in the process
+(Solis-Lemus et al. 2026).
 
 **Nishikimi et al. 2026 (PLOS Digit Health 5(8):e0001624) — full PDF searched.**
 - Zero occurrences of: identifiability, unique/non-unique, ill-posed, confound, degeneracy.
@@ -109,8 +110,74 @@ a newly developed public virtual cohort of four-chamber heart models"*, PLOS Com
 it contains no sensitivity or identifiability analysis, which if true leaves A1 intact, but that is
 second-hand and must be checked directly. Open access. **Read this next.**
 
-Still unread, and still able to move A1b: **Jæger, Wall & Tveito 2019** (the method precedent —
-check whether it stays at single-cell level, which would leave A1b clean).
+**Jæger, Wall & Tveito 2019 (Chaos 29:073102, CC BY) — full PDF searched. A1b stays clean; one claim needs rewording.**
+
+*Scope.* Single cell only. Epicardial versions of ten Tusscher 2004, Grandi 2010 and O'Hara 2011.
+- **Zero occurrences of: sex, female, male, gender, women.** A1 is untouched.
+- **No ECG of any kind, and no tissue simulation of their own.** Every hit for
+  electrocardiogram / tissue / monodomain / bidomain / propagation is either general framing in the
+  abstract ("cells and tissue in the heart") or a bibliography entry. **A1b — Fisher/SVD
+  identifiability of individual conductances from a (pseudo-)ECG — remains unoccupied at 4/5.**
+
+*What their method actually is, and how it differs from this project's.* Their matrix A has one
+column per ionic current, sampled every Δt = 0.1 ms. Because the perturbation δg enters the total
+membrane current linearly (I_T = Σ g_i o_i (v − v_i)), the SVD of that current matrix linearises the
+problem; small singular values mark null-space directions in which conductances can be changed
+without moving the AP. They then define an **identifiability index** k(e) = ‖e − P_S e‖ ∈ [0, 1],
+where S is spanned by singular vectors whose perturbation leaves a 5-biomarker AP distance
+H(ε, v_i) below δ = 0.25 for all ε ∈ [−0.5, 0.5]. **There is no noise model anywhere in the paper**
+(zero hits for noise, measurement error, practical identifiability) and no Cramér-Rao bound. So
+their criterion is "can a ±50% perturbation hide inside five AP biomarkers", and this project's is
+"what SD does a 1 mV-noise full waveform permit". Related but not the same quantity.
+
+*Their O'Hara epicardial result.* High identifiability index (> 0.91): **I_Na and I_Kr only**.
+Low (< 0.2): I_NaK, I_NaCa, I_K1, I_bK, I_NaL, I_Ks, I_bNa, I_bCa, I_pCa. Perturbations along
+σ₄…σ₁₃ gave "nearly indistinguishable changes in the computed AP". Singular values span
+0.0001–0.01 up to 300–400, i.e. condition number of order 10⁶.
+
+*Cross-check against `results/cell_identifiability.json` (male, Cramér-Rao SD of log g, lower is
+better): I_Kr 0.0055 · I_to 0.0184 · I_CaL 0.0224 · I_K1 0.0276 · J_up 0.0292 · I_NaCa 0.0426 ·
+I_NaK 0.0549 · I_Kb 0.0594 · I_NaL 0.0837 · I_Ks 0.1105 · J_rel 0.2265 · CMDN 0.2635.*
+- **The orderings largely agree, which is independent validation of this pipeline.** I_Kr is the
+  best-identified current in both analyses. I_Ks, I_NaL, I_Kb and I_NaK are all in Jæger's "low"
+  group and all in the bottom half here. Two methods with different matrices, different criteria and
+  no shared code put the same currents at the same ends.
+- **One disagreement to investigate:** I_K1. Jæger call it unidentifiable (< 0.2); here it is
+  4th-best (0.0276). Candidate explanation: I_K1 shapes late repolarisation and the resting
+  potential, which the full 0–600 ms waveform sees and a five-APD-biomarker distance largely does
+  not. Testable.
+- **I_Na is absent from this project's 12 parameters** and is Jæger's single most identifiable
+  current in all three models. The reason is defensible — the AP feature grid is 2 ms from the
+  stimulus and cannot resolve the upstroke, and the ECG feature vector excludes the QRS because
+  conduction is not among the inferred parameters — but **a reviewer who knows this paper will ask
+  immediately, so the exclusion must be stated as a choice, with the reason, not left implicit.**
+
+*The claim that needs rewording.* "All 12 conductances are locally identifiable in both sexes" is
+true of this project's observation model and misleading without it, because Jæger show most ORd
+currents are *not* recoverable from biomarker-level observation of one epicardial cell. The
+observation models differ by orders of magnitude in information content: they use 5 biomarkers of
+1 cell with ±50% perturbations; this project uses 900 voltage samples (3 layers × 300 points at
+2 ms) at 1 mV noise with a ±10% step. Correct phrasing: *"under full-waveform observation of all
+three wall layers at 1 mV noise, all 12 are locally identifiable, with precision spanning a 48-fold
+range"*, citing Jæger for the contrast. That converts the obvious objection into a cited result.
+`run_cell_identifiability.py`'s own docstring already frames this correctly ("Upper bound on what
+any ECG could reveal") — the README and abstract must match it.
+
+*Three things to take from this paper.*
+1. **A better-communicated metric, and a clean framing for the abstract.** Their identifiability
+   index is bounded on [0, 1], unlike a Cramér-Rao SD. Computing *Jæger's index separately for the
+   male and female ORd parameterisations* is an exact, citable, apples-to-apples extension of their
+   paper, and is a one-sentence description of this project's A1.
+2. **Varied pacing improves identifiability.** Their SVD reproduces Ref. 15's finding that a random
+   stimulation protocol raises the identifiability of several currents in all three models. This is
+   a cheap, concrete lever for the stage where loss is expected (AP → ECG): vary the cycle length
+   instead of pacing at a fixed 1000 ms. Try it before concluding the ECG cannot see a conductance.
+3. **Identifiability depends on the observation time step**, which they tabulate (Tables I–III).
+   This project samples at 2 ms; a clinical ECG at 1000 Hz is 1 ms. Worth a cheap sensitivity check,
+   and worth knowing the dependence is real rather than assuming 2 ms is harmless.
+4. Drugs change identifiability (their Sec. III C) — directly relevant to pre-registered prediction
+   3, where G_Kr is to be inferred across dofetilide concentrations. Identifiability at baseline
+   does not guarantee identifiability under block.
 
 ### Score revision, 5 Dec 2026
 
