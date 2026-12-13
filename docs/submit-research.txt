@@ -7,7 +7,7 @@ Contact number:   <<FILL IN>>
 E-mail ID:        <<FILL IN>>
 
 
-PART B  (299 words; limit 300)
+PART B  (297 words; limit 300)
 NOTHING IDENTIFYING BELOW THIS LINE - no name, institute, phone or e-mail
 ==================================================
 
@@ -24,7 +24,7 @@ Methods:
 Sex-specific three-layer O'Hara-Rudy models (Peirlinck sex-by-layer scaling) were paced to steady state. Thirteen conductances were perturbed to give sensitivity matrices over 900-sample action-potential vectors (endo, mid, epi; 500 Hz; 0-600 ms). Cramer-Rao bounds and Brun collinearity indices were computed at 1 mV noise. Pacing was repeated at 30-150 bpm, and baseline paired with 30-70% late-I_Na block. Bounds are local and assume unbiased estimation; step size, sample count, window and alternans were controlled.
 
 Results:
-All thirteen conductances were locally identifiable in both sexes. I_Kr was best determined in both (0.0051, 0.0059) with no resolvable sex difference; robust sex differences were confined to calcium handling and I_Ks. I_Ks and late I_Na, i.e. LQT1 and LQT3, were most confounded (gamma 7.49 men, 9.33 women). Pacing at 150 bpm reduced gamma to 4.93 in women but gave no benefit in men; mexiletine challenge reduced it to 3.05 in men and 2.42 in women, improving late-I_Na precision 7.6- and 5.3-fold, against 1.4-fold for data alone.
+All thirteen conductances were locally identifiable in both sexes. I_Kr was best determined in both (0.0051, 0.0059) with no resolvable sex difference; robust sex differences were confined to calcium handling and I_Ks. I_Ks and late I_Na, i.e. LQT1 and LQT3, were most confounded (gamma 7.49 men, 9.33 women). Pacing at 150 bpm reduced gamma to 4.93 in women; in men only multi-rate stacking helped (7.49 to 5.09); mexiletine challenge reduced it to 3.05 in men and 2.42 in women, improving late-I_Na precision 7.6- and 5.3-fold, against 1.4-fold for data alone.
 
 Conclusion:
-Identifiability is sex-dependent for a subset of currents; fast membrane currents including I_Kr show none. The model separates LQT1 from LQT3 worst, matching ECG genotyping's documented weak point. That limit reflects the single-rate protocol, not the ECG: a drug challenge breaks it in both sexes, and faster pacing in women only.
+Identifiability is sex-dependent for a subset of currents; fast membrane currents including I_Kr show none. The model separates LQT1 from LQT3 worst, matching ECG genotyping's documented weak point. That limit reflects the single-rate protocol, not the ECG: both multi-rate observation and a drug challenge reduce it.
