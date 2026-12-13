@@ -60,6 +60,8 @@ docs/                       see the index below
 | [`clinical-relevance.md`](docs/clinical-relevance.md) | Five routes from "which conductances are recoverable" to "this matters for a patient", ranked by return per unit effort. The strongest is **LQT subtype discrimination**: I_Ks and I_NaL are far more confounded with each other (γ 7.5 male, 9.3 female) than either is with I_Kr, so LQT2 should be readable while separating LQT1 from LQT3 is structurally hard — and LQT1 and LQT3 are managed differently. |
 | [`summary-for-mentor.md`](docs/summary-for-mentor.md) · [PDF](docs/summary-for-mentor.pdf) | Two sides, for showing a potential supervisor or collaborator who knows physiology but not simulation. The question in plain language, the clinical motivation, what was done, the numbers, **what is explicitly not being claimed**, and three specific things to check. |
 | [`step-robustness.md`](docs/step-robustness.md) | Whether the sex differences survive a change of finite-difference step size (5%, 10%, 20%). Eight of thirteen hold their direction; five flip and have no resolvable sex difference, **I_Kr among them**. Rules out both the baseline-scaling and the longer-female-AP explanations, and shows magnitudes are not stable. |
+| [`separability.md`](docs/separability.md) | Whether the I_Ks / late-I_Na confound (LQT1 vs LQT3) can be broken. A pacing rate of 150 bpm drops gamma from 7.49 to **1.26** in men but only 9.33 to 4.93 in women; a modelled mexiletine challenge drops it to **3.05** and **2.42** at 70% block and improves late-I_Na precision 7.6-fold and 5.3-fold. Both controlled against sample count and observation window. 350 ms withdrawn as an alternans artefact. |
+| [`grid-convergence.md`](docs/grid-convergence.md) | Three-spacing convergence test of the 1D pseudo-ECG (0.02 / 0.01 / 0.005 cm). The reference 0.01 cm is **converged** (ST-T r = 0.9994 / 0.9984 against the finest), so the earlier "fragile T wave" claim was wrong — 0.02 cm was simply too coarse. Corrects male TDR to 18 ms and removes the TDR sex difference. |
 | [`reading-queue.md`](docs/reading-queue.md) | What is still unread and why, in priority order. Peirlinck 2021 is a **correctness** check, not a novelty one, and is the only remaining item that can make the work wrong rather than merely incomplete. |
 | [`HANDOFF.md`](docs/HANDOFF.md) | Enough context to continue this project with any AI or collaborator. |
 | [`trial-task-ecg-pipeline.md`](docs/trial-task-ecg-pipeline.md) · [`task-simulation-speed.md`](docs/task-simulation-speed.md) | Self-contained task specs for collaborators. No cardiac background needed. |
@@ -115,7 +117,10 @@ The ORd CellML file is downloaded on first use from the
 >   (`test_propagated_mid_cell_matches_single_cell_apd`, 8/8 tests pass, 7m23s): finding **2**.
 >   It is a solver-convergence result, so the conductance table should not matter — and now
 >   that has been checked rather than assumed.
-> - **Not re-run:** only the grid-spacing test inside finding 3, flagged there.
+> - **Re-run 13 Dec 2026:** the grid-spacing test inside finding 3, with a third spacing added.
+>   It overturned the "fragile" wording — see finding **3** and
+>   [`docs/grid-convergence.md`](docs/grid-convergence.md). Nothing in this repo is now
+>   un-re-run post-correction.
 >
 > Findings 3 and 5 both survived the correction, and the re-run made 3 stronger: see the
 > intrinsic-versus-tissue gradient argument there. Four claims have been withdrawn — three listed
@@ -175,14 +180,33 @@ An internal check passed: conduction velocity came out 37.4 cm/s in men and 30.3
 ratio of 1.237, against √(0.00108/0.00072) = 1.225 predicted from the sex-specific diffusivities
 alone. The solver is reproducing the diffusion scaling it was given.
 
-> ⚠️ **One part of this finding has *not* been re-run:** the grid-spacing test (0.02 vs 0.01 cm,
-> correlation 0.85), which is what justifies calling the 1D T wave fragile. That conclusion still
-> stands on pre-correction data. It is a numerical-convergence result, so the table it used is
-> unlikely to matter, but it has not been redone.
+**The T wave is converged in space; "fragile" was the wrong word.** The grid-spacing test was
+re-run on 13 Dec 2026 with the third spacing the original lacked, because two spacings can only
+show that two answers differ — they cannot show whether the answer is settling
+([`docs/grid-convergence.md`](docs/grid-convergence.md)):
 
-Because that T wave is fragile, ECG-level identifiability on a 1D strand would be unreliable, and
-that analysis waits for a forward model with apex-base heterogeneity (e.g. reaction-Eikonal on a
-ventricular mesh with lead fields).
+| Pseudo-ECG, ST-T window | r, male | r, female | relative RMS, male | relative RMS, female |
+|---|---|---|---|---|
+| 0.02 vs 0.01 cm | 0.9175 | 0.8081 | 0.502 | 1.021 |
+| **0.01 vs 0.005 cm** | **0.9994** | **0.9984** | **0.045** | **0.077** |
+
+Halving from 0.02 to 0.01 cm changes the waveform substantially; halving again changes it by 4.5%
+(men) and 7.7% (women) in RMS. The reference spacing of 0.01 cm is therefore converged. The
+original correlation of 0.85 was not evidence that 0.01 cm is unreliable — it was evidence that
+0.02 cm is too coarse, which is a different claim, and a two-point test could not separate them.
+
+Two numbers above change as a result. Male TDR is **18 ms** at converged spacing, not the 20 ms in
+the table above, so the male-versus-female TDR difference in that table **does not survive
+refinement** (both are 18 ms); at `log_interval = 1.0` ms a 2 ms difference was two samples and was
+never resolvable. Female QT reads 352 ms at 0.02 cm against 299 ms at 0.005 cm, so any figure
+taken from a coarse run is inflated by roughly 50 ms.
+
+ECG-level identifiability on a 1D strand still waits for a forward model with apex-base
+heterogeneity (e.g. reaction-Eikonal on a ventricular mesh with lead fields) — but for a different
+and better reason than the one previously given here. The T wave is numerically sound and
+*physiologically* inadequate: converged, and still tiny and negative, because a 1D transmural
+strand has no apex-base or chamber heterogeneity to build an upright T wave from. The limitation
+is in the model, not in the solver.
 
 **3b. At the ECG level, the sex gap in QT is large and widens under I_Kr block.** The strand
 pseudo-ECG gives a QT interval, which — unlike a single cell's APD — is something you could
