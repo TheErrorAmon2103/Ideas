@@ -1,30 +1,30 @@
 PART A  (identifying information - this part ONLY)
 ==================================================
-Title:            Sex-specific identifiability of ventricular ion-channel conductances: an upper bound on what any ECG-based method can recover
+Title:            Under stated assumptions, Cramer-Rao bounds suggest a limit on ECG-based ion-channel mapping that differs by sex
 Name:             Uchitha Siva
-Institute:        JSS Academy of Higher Education and Research (JSS AHER)
+Institute:        JSS Academy of Higher Education and Research (JSS AHER); M.B.B.S.; First Year
 Contact number:   <<FILL IN>>
 E-mail ID:        <<FILL IN>>
 
 
-PART B  (272 words; limit 300)
+PART B  (293 words; limit 300)
 NOTHING IDENTIFYING BELOW THIS LINE - no name, institute, phone or e-mail
 ==================================================
 
 Title:
-Sex-specific identifiability of ventricular ion-channel conductances: an upper bound on what any ECG-based method can recover
+Under stated assumptions, Cramer-Rao bounds suggest a limit on ECG-based ion-channel mapping that differs by sex
 
 Background:
-Ion-channel conductances can be estimated from ECGs by simulation-trained models, but published decoders report no identifiability analysis and include no sex variable. Channel expression differs between women and men, and LQTS subtypes are managed differently, so knowing which conductances are recoverable - and whether that differs by sex - determines what any such method can achieve.
+Long QT subtypes are managed differently: beta-blockade suits LQT1, late-sodium blockade LQT3. ECG morphology has predicted genotype since Zhang et al. (2000) but performs worst for LQT3 (47%/63%). ECG decoders report no identifiability analysis; prior work addresses neither sex nor layer.
 
 Objectives:
-To quantify, per channel and separately in male and female models, the precision with which ventricular conductances can be recovered from the action potential, and to identify which channels are mutually confounded.
+To bound the scope of ECG-based LQTS subtyping: which ventricular conductances the action potential recovers, per channel and per sex, which are confounded, and whether a rate or drug challenge separates them.
 
 Methods:
-Sex-specific three-layer models (O'Hara-Rudy with Peirlinck sex-by-layer scaling) were paced to steady state at 1 Hz. Thirteen conductances were each perturbed by 10%, giving a sensitivity matrix over a 900-sample feature vector (endocardial, mid-myocardial and epicardial action potentials, 500 Hz, 0-600 ms). Cramer-Rao bounds were computed at 1 mV independent noise, with singular-value decomposition and Brun collinearity indices.
+Sex-specific three-layer O'Hara-Rudy models (Peirlinck sex-by-layer scaling) were paced to steady state. Thirteen conductances were perturbed to give sensitivity matrices over 900-sample action-potential vectors (endo, mid, epi; 500 Hz; 0-600 ms). Cramer-Rao bounds and Brun collinearity indices were computed at 1 mV noise. Pacing was repeated at 30-150 bpm, and baseline paired with 30-70% late-I_Na block. Bounds are local and assume unbiased estimation; step size, sample count and window were controlled.
 
 Results:
-All thirteen conductances were locally identifiable in both sexes, with precision spanning 106-fold in men and 61-fold in women. I_Kr was best determined in both (Cramer-Rao SD of log-conductance 0.0051 men, 0.0059 women). The problem was better conditioned in women (611.8) than men (1009.2). I_Ks and late I_Na formed the most confounded pair (gamma 7.49 men, 9.33 women), corresponding to LQT1 and LQT3. I_pCa carried the largest sex-by-layer factor yet the smallest sensitivity.
+All thirteen conductances were locally identifiable in both sexes. I_Kr was best determined in both (0.0051, 0.0059) with no resolvable sex difference; robust sex differences were confined to calcium handling and I_Ks. I_Ks and late I_Na, i.e. LQT1 and LQT3, were most confounded (gamma 7.49 men, 9.33 women). Pacing at 150 bpm reduced gamma to 1.26 in men but 4.93 in women; mexiletine challenge reduced it to 3.05 and 2.42, improving late-I_Na precision 7.6- and 5.3-fold against 1.4-fold for added data alone.
 
 Conclusion:
-Identifiability is itself sex-dependent. Because an ECG is a lossy projection of these action potentials, these bounds cap what any ECG-based inference method can achieve, and the two LQTS subtypes treated differently are the hardest to separate.
+Identifiability is sex-dependent for a subset of currents; fast membrane currents including I_Kr show none. The model separates LQT1 from LQT3 worst, matching ECG genotyping's documented weak point. That limit reflects the single-rate protocol, not the ECG: a rate or drug challenge breaks it, and which works better depends on sex.
