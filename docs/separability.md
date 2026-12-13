@@ -54,6 +54,15 @@ the two vectors apart.
 | 350 | 171 | *rejected* | *rejected* | — | — | 115.5 |
 | 2000+1000+600+400 stacked | — | 2.25 | 3.84 | 143.4 | 158.8 | — |
 
+![gamma and sensitivity-vector angle against pacing rate](../results/multirate/gamma_vs_rate.png)
+
+*Left: the collinearity index for I_Ks against late I_Na. The shaded band is the 10-15 region
+conventionally read as practically non-identifiable. Right: the angle between the two sensitivity
+vectors, where 180 degrees is exactly antiparallel - the geometric statement of "a rise in one
+looks like a fall in the other". Hollow markers at 350 ms are plotted but rejected: the male mid
+cell alternates by 12.1 ms there and one logged beat cannot represent an alternating AP. Regenerate
+with `plot_separability.py`.*
+
 **It is a threshold, not a trend.** In men gamma gets steadily *worse* from 30 to 120 bpm, reaching
 10.72, and then collapses eight-fold between 120 and 150 bpm. The male mid-cell diastolic interval
 falls from 247.7 to 158.3 ms across that step, which brackets the I_Ks deactivation time constant;
