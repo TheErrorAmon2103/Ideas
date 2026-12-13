@@ -1,0 +1,36 @@
+PART A  (identifying information - this part ONLY)
+==================================================
+Title:            Before decoding the ECG: which cardiac ion channels are recoverable, and does the answer differ between women and men?
+Name:             Uchitha Siva
+Institute:        JSS Academy of Higher Education and Research (JSS AHER)
+Contact number:   <<FILL IN>>
+E-mail ID:        <<FILL IN>>
+
+
+PART B  (473 words; limit 500)
+NOTHING IDENTIFYING BELOW THIS LINE - no name, institute, phone or e-mail
+==================================================
+
+Title:
+Before decoding the ECG: which cardiac ion channels are recoverable, and does the answer differ between women and men?
+
+Background:
+Long QT syndrome subtypes are managed differently: beta-blockade is effective in LQT1, whereas LQT3 responds to late-sodium blockade. Distinguishing them currently requires genetic testing, which is slow, costly and often unavailable. An ECG is universal and nearly free. Recent work has shown that ion-channel conductances can be estimated from ECGs using simulation-trained models, but with errors varying roughly sixteen-fold across channels and with no sex variable. Channel expression and drug-induced arrhythmia risk both differ between women and men.
+
+Objective:
+To determine, channel by channel and separately in male and female ventricular models, which ion-channel conductances are formally recoverable from the cardiac electrical signal, with what precision, and which channels are mutually indistinguishable.
+
+Idea:
+Ask the identifiability question before building any decoder. Rather than training an inverse model and hoping, compute what is recoverable in principle. Sex-specific three-layer forward models (O'Hara-Rudy with Peirlinck sex-by-layer scaling) generate action potentials; the sensitivity of the waveform to each conductance yields a Fisher information matrix, from which Cramer-Rao bounds and collinearity indices follow. The output is a per-channel, per-sex precision ceiling no inference method can exceed, and a map of which channel pairs cannot be separated.
+
+Novelty:
+Inverse inference of conductances from ECGs is established, and sex-specific cardiac models exist. What is new is treating identifiability itself as the object of study and asking whether it is sexed: a formal per-channel analysis run separately in male and female models, with Cramer-Rao bounds and pairwise collinearity, then read against clinical LQTS subtypes. Published decoders report no identifiability analysis and carry no sex variable.
+
+Application and expected outcome:
+All thirteen conductances proved locally identifiable from three-layer action potentials at 500 Hz with 1 mV noise, but precision spans 106-fold in men and 61-fold in women. I_Kr, the LQT2 and drug-safety channel, is best determined in both sexes at roughly half a percent, so the clinically most important current is the most readable. The inverse problem is better conditioned in women (612) than men (1009). Critically, I_Ks and late I_Na are the most confounded pair (collinearity 7.5 in men, 9.3 in women) - that is, LQT1 and LQT3, the two subtypes treated differently.
+
+Implementation strategy:
+All work so far has run on a personal computer with open-source tools and no funding. Completed: the forward model, the thirteen-parameter analysis in both sexes, a transmural strand with pseudo-ECG, and LQT1-3 simulated. Next: per-sex emulators, population sampling, and inverse networks trained male-only, female-only and pooled, tested for cross-sex transfer. Validation will use the public FDA ECGRDVQ dataset, with the pre-registered prediction that inferred G_Kr falls with dofetilide dose while other conductances stay flat.
+
+Conclusion:
+Asking what is recoverable before asking how to recover it turns a modelling ambition into a quantified design specification - and that specification is not the same for women and men.
