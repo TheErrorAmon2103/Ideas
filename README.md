@@ -59,6 +59,7 @@ docs/                       see the index below
 | [`sex-differences-landscape.md`](docs/sex-differences-landscape.md) | Sex differences across cardiac, neurological and muscular channelopathies, with confidence markers and the binding constraint on which organs have sex-specific models at all. |
 | [`clinical-relevance.md`](docs/clinical-relevance.md) | Five routes from "which conductances are recoverable" to "this matters for a patient", ranked by return per unit effort. The strongest is **LQT subtype discrimination**: I_Ks and I_NaL are far more confounded with each other (γ 7.5 male, 9.3 female) than either is with I_Kr, so LQT2 should be readable while separating LQT1 from LQT3 is structurally hard — and LQT1 and LQT3 are managed differently. |
 | [`summary-for-mentor.md`](docs/summary-for-mentor.md) · [PDF](docs/summary-for-mentor.pdf) | Two sides, for showing a potential supervisor or collaborator who knows physiology but not simulation. The question in plain language, the clinical motivation, what was done, the numbers, **what is explicitly not being claimed**, and three specific things to check. |
+| [`step-robustness.md`](docs/step-robustness.md) | Whether the sex differences survive a change of finite-difference step size (5%, 10%, 20%). Eight of thirteen hold their direction; five flip and have no resolvable sex difference, **I_Kr among them**. Rules out both the baseline-scaling and the longer-female-AP explanations, and shows magnitudes are not stable. |
 | [`reading-queue.md`](docs/reading-queue.md) | What is still unread and why, in priority order. Peirlinck 2021 is a **correctness** check, not a novelty one, and is the only remaining item that can make the work wrong rather than merely incomplete. |
 | [`HANDOFF.md`](docs/HANDOFF.md) | Enough context to continue this project with any AI or collaborator. |
 | [`trial-task-ecg-pipeline.md`](docs/trial-task-ecg-pipeline.md) · [`task-simulation-speed.md`](docs/task-simulation-speed.md) | Self-contained task specs for collaborators. No cardiac background needed. |
@@ -213,7 +214,13 @@ above shows the 1D T wave is unstable at this size, and a 1D strand has none of 
 produces a real T wave. This is recorded as something to test once a geometric forward model
 exists, not as a result.
 
-**4. Cell-level identifiability: the upper bound.** Under full-waveform observation of all three
+**4. Cell-level identifiability: the upper bound.**
+> **Narrowed 13 Dec 2026.** A reviewer asked whether the sex differences could be an artefact of
+> parameter scaling. Repeating the analysis at three perturbation sizes shows the *direction*
+> survives for calcium handling, I_Ks, I_NaK, I_NaL (women better) and I_Kb (men better), but
+> **not** for I_to, I_CaL, I_pCa, I_Kr or I_K1 — and *magnitudes* are not stable at all. Report
+> directions, not fold-changes. Full table: [`docs/step-robustness.md`](docs/step-robustness.md).
+ Under full-waveform observation of all three
 wall layers at 1 mV noise, all 13 conductances are locally identifiable in both sexes, but with
 wildly uneven precision: the best-determined and worst-determined parameter differ 106-fold in
 men (I_Kr 0.0051 vs calmodulin 0.5424) and 61-fold in women (I_Kr 0.0059 vs I_pCa 0.3603). An ECG is a lossy projection of these APs, so this bounds what

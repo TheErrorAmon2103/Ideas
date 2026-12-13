@@ -30,8 +30,16 @@ Ion-channel densities differ between women and men and between layers of the ven
 
 And the specific sub-claims:
 
-1. **Identifiability itself is sexed.** The precision with which each conductance can be recovered
-   differs between male and female models — not merely the value of the conductance.
+1. **Identifiability itself is sexed — for a subset of currents.** The precision with which a
+   conductance can be recovered differs between male and female models, not merely the value of
+   the conductance. *Narrowed 13 Dec 2026 after a step-size robustness check prompted by a
+   reviewer (see [`step-robustness.md`](step-robustness.md)).* Repeating the analysis at 5%, 10%
+   and 20% perturbation shows the direction holds for **calcium handling (calmodulin, J_rel,
+   J_up, I_NaCa), I_Ks, I_NaK and I_NaL — better in women — and I_Kb, better in men**. It does
+   **not** hold for **I_to, I_CaL, I_pCa, I_Kr and I_K1**, which flip sign with step size; these
+   sit near a ratio of 1.0 and have no resolvable sex difference. The reviewer was specifically
+   right about I_Kr: 0.0051 against 0.0059 is too close to claim. Magnitudes are step-dependent
+   (calmodulin reads 1.91, 3.60, 2.16) so only directions should be reported.
 2. **Therefore some reported sex differences in channel estimates may be partly artefacts of
    measurement**, because an estimator that is sharper in one sex will produce systematically
    different distributions even from identical underlying biology.
