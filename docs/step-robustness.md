@@ -11,28 +11,34 @@ Ratio shown is male CR-SD / female CR-SD; above 1 means the parameter is better 
 women. The question is whether the *direction* holds, not whether the magnitude is stable - it
 is not.
 
-| Parameter | 5% | 10% | 20% | Direction |
+| Parameter | 5% | 10% | 20% | Verdict |
 |---|---|---|---|---|
-| INaL | 2.07 | 1.08 | 1.00 | **consistent** |
-| Ito | 0.96 | 1.33 | 1.06 | flips |
-| ICaL | 0.65 | 1.01 | 0.79 | flips |
-| IpCa | 1.88 | 0.76 | 1.73 | flips |
-| IKr | 1.08 | 0.86 | 0.88 | flips |
-| IKs | 1.39 | 1.46 | 1.24 | **consistent** |
-| IK1 | 1.09 | 0.99 | 0.95 | flips |
-| INaCa | 1.80 | 1.97 | 1.90 | **consistent** |
-| INaK | 1.17 | 1.41 | 1.10 | **consistent** |
-| IKb | 0.59 | 0.90 | 0.61 | **consistent** |
-| Jrel | 1.71 | 2.80 | 2.17 | **consistent** |
-| Jup | 1.19 | 2.00 | 1.65 | **consistent** |
-| CMDN | 1.91 | 3.60 | 2.16 | **consistent** |
+| INaL | 2.07 | 1.08 | 1.00 | same side, but within 10% of parity |
+| Ito | 0.96 | 1.33 | 1.06 | flips sign |
+| ICaL | 0.65 | 1.01 | 0.79 | flips sign |
+| IpCa | 1.88 | 0.76 | 1.73 | flips sign |
+| IKr | 1.08 | 0.86 | 0.88 | flips sign |
+| IKs | 1.39 | 1.46 | 1.24 | **robust** |
+| IK1 | 1.09 | 0.99 | 0.95 | flips sign |
+| INaCa | 1.80 | 1.97 | 1.90 | **robust** |
+| INaK | 1.17 | 1.41 | 1.10 | **robust** |
+| IKb | 0.59 | 0.90 | 0.61 | **robust** |
+| Jrel | 1.71 | 2.80 | 2.17 | **robust** |
+| Jup | 1.19 | 2.00 | 1.65 | **robust** |
+| CMDN | 1.91 | 3.60 | 2.16 | **robust** |
 
 Condition-number ratio (male/female): 1.79, 1.65, 1.65 - stable; the problem is
 better conditioned in women at every step size.
 
 ## What survives
 
-**Consistent in direction at all three step sizes:** `INaL`, `IKs`, `INaCa`, `INaK`, `IKb`, `Jrel`, `Jup`, `CMDN`.
+**Robust at all three step sizes** (same side *and* at least 10% away from parity):
+`IKs`, `INaCa`, `INaK`, `IKb`, `Jrel`, `Jup`, `CMDN`.
+
+*Corrected 13 Dec 2026.* An earlier version of this table counted a parameter as consistent if the
+ratio merely stayed on the same side of 1.0. That let `INaL` through on a margin of 0.13%
+(2.0709, 1.0792, **1.0013**) — not a difference. The rule now also requires every step to be at
+least 10% away from parity. `INaL` and `INaK` fail it and are no longer claimed.
 
 Calcium handling (calmodulin buffering, SR release, SERCA uptake, Na/Ca exchange) and the slow
 potassium currents are better identified in women; `IKb` is better identified in men.
