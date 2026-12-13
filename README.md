@@ -217,7 +217,8 @@ exists, not as a result.
 **4. Cell-level identifiability: the upper bound.**
 > **Narrowed 13 Dec 2026.** A reviewer asked whether the sex differences could be an artefact of
 > parameter scaling. Repeating the analysis at three perturbation sizes shows the *direction*
-> survives for calcium handling, I_Ks, I_NaK, I_NaL (women better) and I_Kb (men better), but
+> survives for calcium handling and I_Ks (women better) and I_Kb (men better) — I_NaK only
+> marginally, I_NaL not at all — but
 > **not** for I_to, I_CaL, I_pCa, I_Kr or I_K1 — and *magnitudes* are not stable at all. Report
 > directions, not fold-changes. Full table: [`docs/step-robustness.md`](docs/step-robustness.md).
  Under full-waveform observation of all three
