@@ -40,9 +40,18 @@ And the specific sub-claims:
    It does **not** hold for **I_to, I_CaL, I_pCa, I_Kr, I_K1 and I_NaL**. The first five flip
    sign with step size; I_NaL keeps its sign but collapses to a 0.13% margin (2.0709, 1.0792,
    1.0013), so it is not claimed either. All six sit near a ratio of 1.0 and have no resolvable
-   sex difference. The reviewer was specifically
-   right about I_Kr: 0.0051 against 0.0059 is too close to claim. Magnitudes are step-dependent
-   (calmodulin reads 1.91, 3.60, 2.16) so only directions should be reported.
+   sex difference. Magnitudes are step-dependent (calmodulin reads 1.91, 3.60, 2.16), so only
+   directions should be reported.
+
+   *On credit, stated precisely.* The reviewer used I_Kr (0.0051 against 0.0059) to illustrate
+   the worry, but that I_Kr shows no resolvable sex difference was already recorded in this
+   document on 5 Dec 2026 (commit `e0d2bb2`), so it was not a new observation. What was new, and
+   is hers, is the general question: whether **any** of the sex differences survive a change in
+   how the parameters are perturbed. That had never been tested. The test then found two things
+   neither of us knew — that magnitudes are unstable, and that five of thirteen parameters flip
+   sign with step size. The error that needed correcting was mine: the abstract's blanket
+   sentence "identifiability is itself sex-dependent" dropped a caveat this document had carried
+   for eight days.
 2. **Therefore some reported sex differences in channel estimates may be partly artefacts of
    measurement**, because an estimator that is sharper in one sex will produce systematically
    different distributions even from identical underlying biology.
