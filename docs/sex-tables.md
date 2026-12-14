@@ -266,3 +266,50 @@ information about some parameters while the worst-determined ones get worse.
 
 Raw output: `results/sex_tables/cell_identifiability_peirlinck_2layer.json` and
 `results/sex_tables/cell_identifiability_yangclancy.json`.
+
+## 8. Layer by layer
+
+Run after section 7, same settings, each layer observed on its own
+(`run_cell_identifiability.py --layers <layer> --tag layer_<layer>`). Worst-3 is the highest
+collinearity index over any three-parameter subset; CR(I_Kr) is the Cramer-Rao SD on log
+conductance.
+
+| Layers observed | cond M | cond F | worst-3 M | worst-3 F | CR(I_Kr) M | CR(I_Kr) F |
+|---|---|---|---|---|---|---|
+| endo only | 7752 | 2968 | 29.24 | 26.48 | 0.0194 | 0.0169 |
+| **mid only** | **3141** | **1967** | **17.89** | **18.17** | **0.0111** | **0.0109** |
+| epi only | 6311 | 3068 | 29.05 | 25.64 | 0.0192 | 0.0249 |
+| endo + epi | 3969 | 993 | 19.03 | 20.41 | 0.0105 | 0.0092 |
+| all three | 1009 | 612 | 12.28 | 13.07 | 0.0051 | 0.0059 |
+
+Three things follow.
+
+**No single layer makes the problem identifiable.** Every one-layer configuration sits between 18
+and 29, above Brun's practical threshold of 10-15. Only all three together fall below it.
+Transmural sampling is not a modelling nicety here; it is what makes the parameters recoverable.
+
+**The midmyocardial cell is the most informative layer, by a distance.** On its own it beats endo
+and epi on every measure, and roughly matches endo and epi *combined* (17.89 against 19.03).
+
+**The I_Ks / late-I_Na confound is present in every layer.** I_NaL and I_Ks appear together in five
+of the six worst triples, both mid cells included. The LQT1/LQT3 problem is not an artefact of one
+wall region.
+
+The awkward part, which has to be said alongside the result: **the most informative layer is the one
+whose sex factors were never measured** (sec. 3), and it is also the layer most affected by the
+I_CaL issue in sec. 5, which costs it about 20 ms of APD90 and two thirds of its calcium transient.
+The layer doing the most work in this analysis stands on the weakest footing. That is a reason to
+re-run it first once sec. 5 is settled, not a reason to withhold it.
+
+Worst triples in full:
+
+| Layer | Sex | Worst triple | gamma |
+|---|---|---|---|
+| endo | male | J_rel \| J_up \| CMDN | 29.24 |
+| endo | female | I_NaL \| I_pCa \| I_Ks | 26.48 |
+| mid | male | I_NaL \| I_Kr \| I_Ks | 17.89 |
+| mid | female | I_NaL \| I_Kr \| I_Ks | 18.17 |
+| epi | male | I_NaL \| I_pCa \| I_Ks | 29.05 |
+| epi | female | I_NaL \| I_Ks \| I_NaK | 25.64 |
+
+Raw output: `results/sex_tables/layers/layer_{endo,mid,epi}.json`.

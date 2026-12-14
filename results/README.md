@@ -18,6 +18,7 @@ committed result.
 | `drug_challenge/drug_challenge.json` | `run_drug_challenge.py` | [`separability.md`](../docs/separability.md) |
 | `sex_tables/cell_identifiability_peirlinck_2layer.json` | `run_cell_identifiability.py --table peirlinck --layers endo epi` | [`sex-tables.md`](../docs/sex-tables.md) — the like-for-like control |
 | `sex_tables/cell_identifiability_yangclancy.json` | `run_cell_identifiability.py --table yang_clancy` | [`sex-tables.md`](../docs/sex-tables.md) — the Yang & Clancy variant |
+| `sex_tables/layers/layer_{endo,mid,epi}.json` | `run_cell_identifiability.py --layers <layer>` | [`sex-tables.md`](../docs/sex-tables.md) sec. 8 |
 | `sex_tables/icaL_layer.json` | scratch script reproduced in [`sex-tables.md`](../docs/sex-tables.md) sec. 5 | the cost of the missing I_CaL layer factor |
 | `iks_gating/iks_gating.json`, `iks_gating.png` | `run_iks_gating.py` | [`separability.md`](../docs/separability.md) — the refuted hypothesis |
 
