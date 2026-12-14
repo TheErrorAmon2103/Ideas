@@ -20,6 +20,21 @@ Note their table is itself derived (Gaborit 2010, 20 human hearts, via Yang & Cl
 check that what the repo calls a Peirlinck factor is what Peirlinck call it — a units or
 normalisation mismatch is the likelier error than a mistyped digit.
 
+**Updated 14 Dec 2026.** Yang & Clancy 2012 has now been read in full, supplement included, and it
+narrows this task to two specific questions — both of which change numbers rather than wording.
+Working in [`sex-tables.md`](sex-tables.md); the short version is that Peirlinck's table *is* Yang
+& Clancy's, rescaled, with a mid column that no measurement supports.
+
+1. **Does their model apply O'Hara-Rudy's own celltype factor to I_CaL?** Their Table 1 has no
+   I_CaL row, and this repo therefore runs epi and mid cells with *endocardial* I_CaL — worth
+   20.85 ms of mid-cell APD90 in men and 19.60 ms in women, and about two-thirds of the mid cell's
+   calcium transient. Look for how the three cells are instantiated: `celltype` set per layer, or
+   one endocardial baseline with Table 1 on top. Their published APD table is the quickest check.
+2. **Where does the I_pCa mid value of 1.97 / 3.17 come from?** It is the endocardial ratio times
+   2.5, and 2.5 is I_CaL's mid factor and no other current's. I_pCa has no celltype dependence in
+   ORd at all. If their text does not account for this, it is a second error in the published
+   table, found the same way as the first.
+
 ### 2. Zhu, Nebot, Plappert, Gillette & Oomen 2026 — the most dangerous paper left
 *Am J Physiol Heart Circ Physiol*, "Inclusive computational models of the heart: sex as a
 biological variable" · doi:10.1152/ajpheart.00502.2026 · epub 18 Sep 2026

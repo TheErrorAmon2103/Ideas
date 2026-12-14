@@ -23,7 +23,7 @@ from chanmap.cellmodel import base_values, load_ord
 from chanmap.config import OUTPUT_DIR
 from chanmap.identifiability import analyse, sensitivity_matrix
 from chanmap.single_cell import steady_state
-from chanmap.tables import LAYERS, SEXES, layer_factors
+from chanmap.tables import SEXES, TABLES, layer_factors, table_layers
 
 # 13 parameters. IpCa was added on 5 Dec 2026: the Peirlinck factor that this repo had
 # wrongly applied to ICaL belongs to the sarcolemmal Ca pump (see tables.py), so IpCa now
@@ -36,10 +36,10 @@ SEX_COLORS = {"male": "#2a78d6", "female": "#eb6834"}
 GRID = np.arange(0.0, 600.0, 2.0)
 
 
-def ap_features(model, base, sex, override, args):
+def ap_features(model, base, sex, override, args, table, layers):
     parts = []
-    for layer in LAYERS:
-        f = layer_factors(sex, layer)
+    for layer in layers:
+        f = layer_factors(sex, layer, table=table)
         for k, v in override.items():
             f[k] = f.get(k, 1.0) * v
         _, t, v, _ = steady_state(model, f, cl=args.cl, n_beats=args.prepace, base=base)
@@ -53,21 +53,36 @@ if __name__ == "__main__":
     p.add_argument("--noise-mv", type=float, default=1.0, help="measurement noise SD per sample (mV)")
     p.add_argument("--prepace", type=int, default=300)
     p.add_argument("--cl", type=float, default=1000.0)
+    p.add_argument("--table", choices=sorted(TABLES), default="peirlinck",
+                   help="sex x layer scaling table (yang_clancy has no mid cell)")
+    p.add_argument("--layers", nargs="+", default=None,
+                   help="layers to observe; default is every layer the table defines")
+    p.add_argument("--tag", default="", help="suffix for the output directory")
     args = p.parse_args()
 
-    out = OUTPUT_DIR / "cell_identifiability"
+    table = TABLES[args.table]
+    layers = tuple(args.layers) if args.layers else table_layers(table)
+    missing = [l for l in layers if l not in table_layers(table)]
+    if missing:
+        p.error(f"table {args.table!r} does not define layer(s) {missing}")
+    print(f"table {args.table}, layers {layers}, {len(PARAMS)} parameters", flush=True)
+
+    out = OUTPUT_DIR / ("cell_identifiability" + (f"_{args.tag}" if args.tag else ""))
     out.mkdir(parents=True, exist_ok=True)
     model = load_ord()
     base = base_values(model)
     results = {}
     for sex in SEXES:
         t0 = time.time()
-        y0 = ap_features(model, base, sex, {}, args)
-        ys = [ap_features(model, base, sex, {n: 1 + args.step}, args) for n in PARAMS]
+        y0 = ap_features(model, base, sex, {}, args, table, layers)
+        ys = [ap_features(model, base, sex, {n: 1 + args.step}, args, table, layers)
+              for n in PARAMS]
         S = sensitivity_matrix(y0, ys, args.step)
         np.save(out / f"S_{sex}.npy", S)
         results[sex] = analyse(S, PARAMS, noise_sd=args.noise_mv)
         print(f"{sex}: {time.time() - t0:.0f} s", flush=True)
+    results["_run"] = {"table": args.table, "layers": list(layers), "step": args.step,
+                       "noise_mv": args.noise_mv, "prepace": args.prepace, "cl": args.cl}
     (out / "cell_identifiability.json").write_text(json.dumps(results, indent=2))
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
@@ -93,7 +108,8 @@ if __name__ == "__main__":
             ax.spines[side].set_visible(False)
     fig.tight_layout()
     fig.savefig(out / "cell_identifiability.png", dpi=150)
-    for sex, res in results.items():
+    for sex in SEXES:
+        res = results[sex]
         print(f"\n{sex}: condition number {res['condition_number']:.3g}")
         for n in PARAMS:
             q = res["params"][n]

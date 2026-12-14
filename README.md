@@ -24,7 +24,9 @@ I_Kr block).
 | Can the LQT1/LQT3 confound be broken? | ✅ yes — mexiletine challenge in both sexes, multi-rate stacking in both, faster pacing in women only ([`separability.md`](docs/separability.md)) |
 | Numerical convergence (step size, grid spacing, alternans phase) | ✅ all three audited; one result withdrawn as a phase artefact |
 | ECG-level identifiability | ⬜ needs a forward model with apex-base geometry (see findings) |
-| Robustness to model and table choice (ToR-ORd, Yang & Clancy) | ⬜ the largest open hole — see [`ROADMAP.md`](docs/ROADMAP.md) |
+| Robustness to table choice (Yang & Clancy 2012) | 🟨 done, but it answers less than expected: the two tables are **not independent** — 10/13 sex differences hold, the 3 that flip are the rows where the tables genuinely differ ([`sex-tables.md`](docs/sex-tables.md)) |
+| Robustness to model choice (ToR-ORd) | ⬜ now the largest open hole — see [`ROADMAP.md`](docs/ROADMAP.md) |
+| Mid cell runs with endocardial I_CaL | ⚠️ unresolved, found 14 Dec. Costs the mid cell ~20 ms of APD90 and two-thirds of its Ca transient ([`sex-tables.md`](docs/sex-tables.md) sec. 5) |
 | Population sampling + inverse network | ⬜ |
 | Validation on ECGRDVQ (dofetilide vs placebo) | ⬜ |
 
@@ -40,7 +42,7 @@ chanmap/strand.py           1D transmural strand (Gima & Rudy layout) on myokit'
 chanmap/ecg_features.py     activation/repolarisation maps, TDR, QT, T peak/area
 chanmap/identifiability.py  sensitivity matrix, SVD, Cramér-Rao bounds, collinearity indices
 run_single_cell.py          APs for every sex x layer (optionally with a channelopathy)
-run_cell_identifiability.py identifiability from the APs of all three layers (upper bound)
+run_cell_identifiability.py identifiability from the APs of all three layers (upper bound); --table / --layers
 run_strand.py               strand pseudo-ECGs for men and women x control / LQT1 / LQT2 / LQT3
 run_identifiability.py      the same analysis on the strand's ST-T waveform (not yet trustworthy, see below)
 run_multibeat.py            several consecutive tissue beats, to test whether single-cell beat-to-beat failures survive coupling
@@ -73,6 +75,7 @@ docs/                       see the index below
 | [`step-robustness.md`](docs/step-robustness.md) | Whether the sex differences survive a change of finite-difference step size (5%, 10%, 20%). Eight of thirteen hold their direction; five flip and have no resolvable sex difference, **I_Kr among them**. Rules out both the baseline-scaling and the longer-female-AP explanations, and shows magnitudes are not stable. |
 | [`separability.md`](docs/separability.md) | Whether the I_Ks / late-I_Na confound (LQT1 vs LQT3) can be broken. A modelled mexiletine challenge is the strongest manoeuvre in both sexes, dropping gamma from 7.49 to **3.05** in men and 9.33 to **2.42** in women at 70% block and improving late-I_Na precision 7.6-fold and 5.3-fold. Multi-rate stacking gives **5.09** and **3.84**; faster pacing alone helps women only. Controlled against sample count, observation window and alternans phase. Records what the phase test withdrew, and refutes the I_Ks-deactivation explanation. |
 | [`grid-convergence.md`](docs/grid-convergence.md) | Three-spacing convergence test of the 1D pseudo-ECG (0.02 / 0.01 / 0.005 cm). The reference 0.01 cm is **converged** (ST-T r = 0.9994 / 0.9984 against the finest), so the earlier "fragile T wave" claim was wrong — 0.02 cm was simply too coarse. Corrects male TDR to 18 ms and removes the TDR sex difference. |
+| [`sex-tables.md`](docs/sex-tables.md) | Where the sex x layer table actually comes from, after reading Yang & Clancy 2012's supplement. **Peirlinck 2021 and Yang & Clancy 2012 are not independent tables**: six of twelve rows are the same numbers times one constant, and Peirlinck's whole mid column is the endocardial ratio times O'Hara-Rudy's own mid factor, because Gaborit 2010 sampled epicardium and endocardium only. One row (I_pCa) does not fit and uses I_CaL's factor. Also records a consequence not yet fixed: the epi and mid cells here run with **endocardial I_CaL**, costing the mid cell ~20 ms of APD90. |
 | [`reading-queue.md`](docs/reading-queue.md) | What is still unread and why, in priority order. Peirlinck 2021 is a **correctness** check, not a novelty one, and is the only remaining item that can make the work wrong rather than merely incomplete. |
 | [`HANDOFF.md`](docs/HANDOFF.md) | Enough context to continue this project with any AI or collaborator. |
 | [`ROADMAP.md`](docs/ROADMAP.md) | What stands between this repo and a paper: the three holes a reviewer will find, the work that closes each with measured cost, the verification debts, and a staged plan. Read this before starting new analysis. |
@@ -92,6 +95,10 @@ docs/                       see the index below
 
 ```bash
 .venv/bin/python run_cell_identifiability.py         # ~6 min
+```
+
+```bash
+.venv/bin/python run_cell_identifiability.py --table yang_clancy --tag yangclancy   # ~4 min, endo+epi
 ```
 
 ```bash
