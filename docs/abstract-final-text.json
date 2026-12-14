@@ -1,5 +1,5 @@
 {
- "title": "An ECG cannot separate LQT1 from LQT3 in either sex; a mexiletine challenge can",
+ "title": "Sex-specific limits on ECG-based LQTS subtyping are set by the protocol, not the ECG",
  "background": "Long QT subtypes need different drugs: beta-blockers for LQT1, mexiletine for LQT3. Genetic testing is slow and often unavailable, so subtype is guessed from ECG shape, which works worst for LQT3 (47%/63%; Zhang 2000). ECG-reading models are being built, but none asks whether an ECG carries enough information to separate the channels, and none includes sex.",
  "objectives": "To test whether that information exists: which channels a beat can reveal, in men and women, which cannot be told apart, and whether a drug or rate change separates them.",
  "methods": "O’Hara-Rudy cell models, scaled by sex and wall layer (Peirlinck), were paced to steady state. Thirteen conductances were perturbed singly to build sensitivity matrices from inner, middle and outer action potentials. Cramér-Rao bounds gave the best achievable precision at 1 mV noise; collinearity indices showed which pairs were confounded. Pacing ran from 30 to 150 bpm, with 30–70% block of late sodium current. Bounds are local and assume an unbiased estimator.",

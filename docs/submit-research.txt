@@ -1,6 +1,6 @@
 PART A  (identifying information - this part ONLY; not in the .docx)
 ==================================================
-Title:            An ECG cannot separate LQT1 from LQT3 in either sex; a mexiletine challenge can
+Title:            Sex-specific limits on ECG-based LQTS subtyping are set by the protocol, not the ECG
 Name:             Uchitha Siva
 Institute:        JSS Academy of Higher Education and Research (JSS AHER); M.B.B.S.; First Year
 Contact number:   <<FILL IN>>
@@ -12,7 +12,7 @@ NOTHING IDENTIFYING BELOW THIS LINE - no name, institute, phone or e-mail
 ==================================================
 
 Title:
-An ECG cannot separate LQT1 from LQT3 in either sex; a mexiletine challenge can
+Sex-specific limits on ECG-based LQTS subtyping are set by the protocol, not the ECG
 
 Background:
 Long QT subtypes need different drugs: beta-blockers for LQT1, mexiletine for LQT3. Genetic testing is slow and often unavailable, so subtype is guessed from ECG shape, which works worst for LQT3 (47%/63%; Zhang 2000). ECG-reading models are being built, but none asks whether an ECG carries enough information to separate the channels, and none includes sex.
