@@ -21,7 +21,10 @@ I_Kr block).
 | Transmural strand + pseudo-ECG | ✅ runs; numerical pitfall found and fixed (below) |
 | Cell-level identifiability (upper bound) | ✅ 13 parameters, recomputed 5 Dec under the corrected table |
 | Strand pseudo-ECG, sex × LQT1/2/3 | ✅ all 8 cases re-run 5 Dec under the corrected table; multi-beat LQT2 too (findings 3, 3b, 5) |
+| Can the LQT1/LQT3 confound be broken? | ✅ yes — mexiletine challenge in both sexes, multi-rate stacking in both, faster pacing in women only ([`separability.md`](docs/separability.md)) |
+| Numerical convergence (step size, grid spacing, alternans phase) | ✅ all three audited; one result withdrawn as a phase artefact |
 | ECG-level identifiability | ⬜ needs a forward model with apex-base geometry (see findings) |
+| Robustness to model and table choice (ToR-ORd, Yang & Clancy) | ⬜ the largest open hole — see [`ROADMAP.md`](docs/ROADMAP.md) |
 | Population sampling + inverse network | ⬜ |
 | Validation on ECGRDVQ (dofetilide vs placebo) | ⬜ |
 
@@ -41,8 +44,16 @@ run_cell_identifiability.py identifiability from the APs of all three layers (up
 run_strand.py               strand pseudo-ECGs for men and women x control / LQT1 / LQT2 / LQT3
 run_identifiability.py      the same analysis on the strand's ST-T waveform (not yet trustworthy, see below)
 run_multibeat.py            several consecutive tissue beats, to test whether single-cell beat-to-beat failures survive coupling
+run_multirate_identifiability.py
+                            the same analysis at several pacing rates, singly and stacked; rejects any
+                            rate that fails the even/odd phase test
+run_drug_challenge.py       baseline and late-I_Na-blocked recordings as one paired observation
+run_grid_convergence.py     three-spacing convergence test of the 1D pseudo-ECG
+run_iks_gating.py           I_Ks gate accumulation and sensitivity time course against rate
+plot_separability.py        the gamma-against-rate figure (reads committed JSON, no simulation)
 analyse_loss.py             splits each Cramer-Rao bound into insensitivity vs confounding (no simulation)
 analyse_lqt.py              pairwise identifiability of the LQT1/2/3 subtype currents (no simulation)
+reproduce.sh                every simulation in dependency order, with measured timings
 tests/                      regression guards; pytest tests/ --runslow catches the dt calcium blow-up
 results/                    small committed outputs
 docs/                       see the index below
@@ -64,6 +75,8 @@ docs/                       see the index below
 | [`grid-convergence.md`](docs/grid-convergence.md) | Three-spacing convergence test of the 1D pseudo-ECG (0.02 / 0.01 / 0.005 cm). The reference 0.01 cm is **converged** (ST-T r = 0.9994 / 0.9984 against the finest), so the earlier "fragile T wave" claim was wrong — 0.02 cm was simply too coarse. Corrects male TDR to 18 ms and removes the TDR sex difference. |
 | [`reading-queue.md`](docs/reading-queue.md) | What is still unread and why, in priority order. Peirlinck 2021 is a **correctness** check, not a novelty one, and is the only remaining item that can make the work wrong rather than merely incomplete. |
 | [`HANDOFF.md`](docs/HANDOFF.md) | Enough context to continue this project with any AI or collaborator. |
+| [`ROADMAP.md`](docs/ROADMAP.md) | What stands between this repo and a paper: the three holes a reviewer will find, the work that closes each with measured cost, the verification debts, and a staged plan. Read this before starting new analysis. |
+| [`Connaissance-2027-abstract.docx`](docs/Connaissance-2027-abstract.docx) · [`submit-research.txt`](docs/submit-research.txt) | The JIPMER Connaissance 2027 submission, Part A and Part B. The plain-text copy is the one to diff; the docx is the one to upload. [`abstract-draft.md`](docs/abstract-draft.md) and [`abstract-scaffold.md`](docs/abstract-scaffold.md) are the earlier drafting material. |
 | [`trial-task-ecg-pipeline.md`](docs/trial-task-ecg-pipeline.md) · [`task-simulation-speed.md`](docs/task-simulation-speed.md) | Self-contained task specs for collaborators. No cardiac background needed. |
 | [`research-notes/`](docs/research-notes) | Raw notes from the prior-art sweeps. Superseded by the report where they disagree. |
 
@@ -83,6 +96,20 @@ docs/                       see the index below
 
 ```bash
 .venv/bin/python run_strand.py                       # 8 tissue runs, 5-12 min each on 4 CPU cores
+```
+
+```bash
+.venv/bin/python run_multirate_identifiability.py    # ~3.5 min per rate per sex
+.venv/bin/python run_drug_challenge.py               # ~3.5 min per arm per sex
+.venv/bin/python run_grid_convergence.py             # ~20 min per sex
+.venv/bin/python run_iks_gating.py                   # ~15 min
+.venv/bin/python plot_separability.py                # instant, reads committed JSON
+```
+
+Or all of it in dependency order, with timings printed as it goes:
+
+```bash
+./reproduce.sh
 ```
 
 The ORd CellML file is downloaded on first use from the
@@ -400,16 +427,37 @@ whenever the isolated cell is not periodic at 1:1.*
 
 ## Next steps
 
-1. Add apex-base heterogeneity and a cheap ECG forward model, then repeat the identifiability
-   analysis on 12-lead-like signals and compare with the cell-level bound per sex.
-2. Train a Gaussian process emulator per sex on a few hundred forward simulations (planned from the
-   start), so that analyses which need thousands of runs become cheap. Use it for *global*
-   identifiability per sex: the posterior width of each conductance across the whole parameter
-   range, not only at the baseline point used in finding 4.
-3. Sample populations of conductances per sex and train male-only, female-only and pooled
-   inverse networks, testing cross-sex transfer.
-4. Apply them to ECGRDVQ: the pre-registered prediction is that inferred G_Kr falls with dofetilide
+Full plan, with measured costs and a venue: [`docs/ROADMAP.md`](docs/ROADMAP.md). In short —
+
+**The one thing to do first.** Read Peirlinck 2021 in full against `chanmap/tables.py`. Everything
+here is downstream of that table, one error in it has already been found and corrected (the
+I_pCa / I_CaL mix-up on 5 Dec, which changed four findings), and it is a day's reading rather than
+a week's compute. It is the only outstanding item that can make the existing work *wrong* rather
+than merely incomplete.
+
+Then, in order:
+
+1. **Repeat the cell-level analysis with the Yang & Clancy 2012 sex table.** One day, six minutes
+   of compute. Nothing else buys as much credibility per hour: it separates "identifiability is
+   sex-dependent" from "Peirlinck's table makes it look that way". If the robust set survives, the
+   claim is much stronger; if it does not, that is the finding.
+2. **Profile likelihood for I_Ks and late I_Na**, to show whether the confound is a local
+   linearisation or a genuine valley.
+3. **Repeat with ToR-ORd**, which is what a reviewer will actually ask for.
+4. Add apex-base heterogeneity and a cheap ECG forward model, then repeat the analysis on
+   12-lead-like signals and compare with the cell-level bound per sex.
+5. Train a Gaussian process emulator per sex on a few hundred forward simulations, so that
+   analyses needing thousands of runs become cheap. Use it for *global* identifiability: the
+   posterior width of each conductance across the whole parameter range, not only at the baseline
+   point used in finding 4.
+6. Sample populations of conductances per sex and train male-only, female-only and pooled inverse
+   networks, testing cross-sex transfer.
+7. Apply them to ECGRDVQ: the pre-registered prediction is that inferred G_Kr falls with dofetilide
    concentration while other conductances stay flat, with placebo as the negative control.
+
+**Known open question.** Why faster pacing improves separability in women and not in men is
+unexplained — the I_Ks-deactivation hypothesis was tested and refuted
+([`separability.md`](docs/separability.md)).
 
 ## References
 
@@ -418,5 +466,6 @@ whenever the isolated cell is not periodic at 1:1.*
 - Yang PC, Clancy CE. In silico prediction of sex-based differences in human susceptibility to cardiac ventricular tachyarrhythmias. *Front Physiol* 2012;3:360.
 - Gaborit N et al. Gender-related differences in ion-channel and transporter subunit expression in non-diseased human hearts. *J Mol Cell Cardiol* 2010;49:639–646.
 - Gima K, Rudy Y. Ionic current basis of electrocardiographic waveforms: a model study. *Circ Res* 2002;90:889–896.
+- Zhang L, Timothy KW, Vincent GM, et al. Spectrum of ST-T-wave patterns and repolarization parameters in congenital long-QT syndrome: ECG findings identify genotypes. *Circulation* 2000;102:2849–2855. *(Figures used here are from the NLM record for PMID 11104743; the full text is paywalled and has not been read — see [`ROADMAP.md`](docs/ROADMAP.md).)*
 - Brun R, Reichert P, Künsch HR. Practical identifiability analysis of large environmental simulation models. *Water Resour Res* 2001;37:1015–1030.
 - Clerx M et al. Myokit: a simple interface to cardiac cellular electrophysiology. *Prog Biophys Mol Biol* 2016;120:100–114.
