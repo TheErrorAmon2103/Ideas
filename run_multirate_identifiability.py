@@ -50,42 +50,67 @@ def window_ms(cl):
     return float(min(600.0, cl - 50.0))
 
 
-def alternans_check(model, base, sex, cl, prepace, n_beats=8, tol_ms=2.0):
-    """Per-beat APD90 after pre-pacing, for every layer.
+def phase_check(model, base, sex, cl, prepace, params, n_beats=6, min_r=0.99):
+    """Is the sensitivity at this rate independent of which beat gets logged?
 
-    The feature vector is ONE logged beat. Under alternans the beat that gets
-    logged depends on the phase the run happens to land on, so a perturbation
-    that flips the phase fabricates an APD change of the alternans amplitude -
-    which is not a sensitivity. At cl=350 ms the male mid cell alternates by
-    12.1 ms, enough to dominate the sensitivity columns entirely, so any rate
-    that alternates must be rejected rather than analysed.
+    The feature vector is ONE logged beat. Under alternans a perturbation can
+    flip the alternans phase, and the resulting voltage difference is the phase
+    shift, not a response to the conductance. The decisive test is therefore
+    not how large the alternans is but whether the sensitivity computed from
+    even beats matches the one computed from odd beats.
+
+    Measuring amplitude instead is not enough, and this is not hypothetical:
+    the male mid cell at cl=400 ms alternates by only 1.2 ms - under a 2 ms
+    amplitude tolerance - yet its even- and odd-beat sensitivity columns
+    correlate at r=0.38 for I_Ks and r=-0.72 for late I_Na, with the two
+    magnitudes almost exactly swapped. A 1.2 ms oscillation is quite capable of
+    being flipped by a 10% perturbation. Every other sex-layer-rate
+    combination tested gave r >= 0.9996.
+
+    Returns per-layer detail and the list of layers that fail.
     """
-    worst = {}
+    grid = np.arange(0.0, min(350.0, cl - 50.0), 2.0)
+    detail = {}
     for layer in LAYERS:
-        m = apply_factors(model.clone(), layer_factors(sex, layer), base)
-        sim = myokit.Simulation(m, protocol(cl))
-        sim.pre(prepace * cl)
-        tq, vq, _ = qnames(m)
-        log = sim.run(n_beats * cl, log=[tq, vq], log_interval=0.1)
-        t = np.asarray(log[tq]); v = np.asarray(log[vq]); t = t - t[0]
-        a = []
-        for k in range(n_beats):
-            sel = (t >= k * cl) & (t < (k + 1) * cl)
-            a.append(apd(t[sel] - k * cl, v[sel], 0.9))
-        a = np.asarray(a)
-        if not np.isfinite(a).all():
-            worst[layer] = {"alternans_ms": float("inf"), "capture": False,
-                            "apd90_ms": [None if not np.isfinite(x) else float(x) for x in a]}
+        def run(override):
+            f = layer_factors(sex, layer)
+            for k, v in override.items():
+                f[k] = f.get(k, 1.0) * v
+            m = apply_factors(model.clone(), f, base)
+            sim = myokit.Simulation(m, protocol(cl))
+            sim.pre(prepace * cl)
+            tq, vq, _ = qnames(m)
+            log = sim.run(n_beats * cl, log=[tq, vq], log_interval=0.1)
+            t = np.asarray(log[tq]); t = t - t[0]
+            v = np.asarray(log[vq])
+            out = []
+            for k in range(n_beats):
+                sel = (t >= k * cl) & (t < (k + 1) * cl)
+                out.append(np.interp(grid, t[sel] - k * cl - 20.0, v[sel]))
+            return np.asarray(out)
+
+        y0 = run({})
+        if not np.isfinite(y0).all():
+            detail[layer] = {"capture": False, "r": {}}
             continue
-        alt = float(abs(np.mean(a[0::2]) - np.mean(a[1::2])))
-        worst[layer] = {"alternans_ms": alt, "capture": True,
-                        "mean_apd90_ms": float(np.mean(a)),
-                        "diastolic_interval_ms": float(cl - np.mean(a)),
-                        "range_ms": float(np.nanmax(a) - np.nanmin(a)),
-                        "apd90_ms": [float(x) for x in a]}
-    bad = [l for l, w in worst.items()
-           if not w["capture"] or w["alternans_ms"] > tol_ms]
-    return worst, bad
+        rs, apds = {}, []
+        for k in range(n_beats):
+            apds.append(apd(grid, y0[k], 0.9))
+        for name in params:
+            yp = run({name: 1.1})
+            cols = [(yp[p].mean(0) - y0[p].mean(0)) / np.log(1.1)
+                    for p in (slice(0, None, 2), slice(1, None, 2))]
+            rs[name] = float(np.corrcoef(cols[0], cols[1])[0, 1])
+        apds = np.asarray(apds)
+        detail[layer] = {
+            "capture": True, "r": rs,
+            "alternans_ms": float(abs(np.nanmean(apds[0::2]) - np.nanmean(apds[1::2]))),
+            "mean_apd90_ms": float(np.nanmean(apds)),
+            "diastolic_interval_ms": float(cl - np.nanmean(apds)),
+        }
+    bad = [l for l, d in detail.items()
+           if not d["capture"] or min(d["r"].values(), default=1.0) < min_r]
+    return detail, bad
 
 
 def trace(model, base, sex, override, cl, prepace):
@@ -126,8 +151,9 @@ if __name__ == "__main__":
     p.add_argument("--sexes", nargs="+", choices=SEXES, default=list(SEXES))
     p.add_argument("--tag", default="", help="suffix for the output directory, so a second "
                    "run with different rates does not overwrite the first")
-    p.add_argument("--alternans-tol", type=float, default=2.0,
-                   help="reject a cycle length whose APD90 alternates by more than this (ms)")
+    p.add_argument("--min-phase-r", type=float, default=0.99,
+                   help="reject a cycle length whose even- and odd-beat sensitivity "
+                        "columns correlate below this")
     args = p.parse_args()
 
     out = OUTPUT_DIR / ("multirate" + (f"_{args.tag}" if args.tag else ""))
@@ -142,14 +168,15 @@ if __name__ == "__main__":
         raw = {}
         rejected = []
         for cl in args.cls:
-            det, bad = alternans_check(model, base, sex, cl, args.prepace,
-                                       tol_ms=args.alternans_tol)
-            report.setdefault("alternans", {}).setdefault(sex, {})[str(int(cl))] = det
+            det, bad = phase_check(model, base, sex, cl, args.prepace, PAIR,
+                                   min_r=args.min_phase_r)
+            report.setdefault("phase_check", {}).setdefault(sex, {})[str(int(cl))] = det
             if bad:
-                worst = max(det[l]["alternans_ms"] for l in bad)
-                print(f"  {sex} cl={cl:.0f}: REJECTED - alternans {worst:.1f} ms "
-                      f"in {', '.join(bad)} (tolerance {args.alternans_tol} ms). "
-                      f"One logged beat cannot represent an alternating AP.", flush=True)
+                worst = min(min(det[l]["r"].values(), default=0.0) for l in bad)
+                print(f"  {sex} cl={cl:.0f}: REJECTED - even/odd sensitivity "
+                      f"correlation {worst:.4f} in {', '.join(bad)} "
+                      f"(needs >= {args.min_phase_r}). The logged beat's alternans "
+                      f"phase, not the conductance, would drive the result.", flush=True)
                 rejected.append(cl)
                 continue
             t0 = time.time()
